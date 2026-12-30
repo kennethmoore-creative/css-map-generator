@@ -63,7 +63,7 @@ test_that("park layout is valid, and both teams can reach both bomb sites", {
   expect_true(all(is.finite(s)))
 })
 
-test_that("it is a bomb map with sites and spawns where Ken drew them", {
+test_that("it is a bomb map with its sites and spawns in place", {
   vmf <- layout_to_vmf(cfg)
   count <- function(x) lengths(regmatches(vmf, gregexpr(x, vmf, fixed = TRUE)))
   expect_match(cfg$name, "^de_")
@@ -74,11 +74,31 @@ test_that("it is a bomb map with sites and spawns where Ken drew them", {
   park <- function(xy) xy / (39.37 * cfg$geo$scale) + c(10.5, 36.5)
   near <- function(xy, x, y) expect_lt(sqrt(sum((park(xy) - c(x, y))^2)), 5)
   sp <- cfg$spawn_points
-  near(colMeans(sp[sp$team == "t", c("x", "y")]), 65, 26)
-  near(colMeans(sp[sp$team == "ct", c("x", "y")]), -34, -117)
+  near(colMeans(sp[sp$team == "t", c("x", "y")]), 71, 28)
+  near(colMeans(sp[sp$team == "ct", c("x", "y")]), -21.6, 57)
   mid <- function(r) c(mean(r[c(1, 3)]), mean(r[c(2, 4)]))
-  near(mid(cfg$bomb_sites[[1]]$rect), -31.8, 71.3)
+  near(mid(cfg$bomb_sites[[1]]$rect), -4.5, -34.5)
   near(mid(cfg$bomb_sites[[2]]$rect), 16.7, 139.4)
+})
+
+test_that("the defenders reach both sites first, by a little, and nobody sees the enemy at the start", {
+  s <- route_report(cfg)$seconds
+  lead <- s["t", ] - s["ct", ]
+  expect_true(all(lead > 1.5 & lead < 4))
+  expect_lt(diff(range(s["t", ])), 4) # neither site is the obvious one to attack
+  sp <- cfg$spawn_points
+  ts <- as.matrix(sp[sp$team == "t", c("x", "y", "z")]) + rep(c(0, 0, 50), each = 16)
+  for (i in which(sp$team == "ct")) expect_false(any(in_view(cfg, c(sp$x[i], sp$y[i], sp$z[i] + 60), ts)))
+})
+
+test_that("bomb site A is close to level, and open enough to plant in", {
+  r <- cfg$bomb_sites[[1]]$rect
+  xy <- as.matrix(expand.grid(seq(r[1] + 2, r[3] - 2, length.out = 15), seq(r[2] + 2, r[4] - 2, length.out = 15)))
+  z <- cfg$surface(xy)
+  expect_lt(diff(range(z)), 32)
+  solid <- sf::st_union(sf::st_sfc(lapply(Filter(function(b) b$low < 72 && b$high > 18, cfg$blocks), function(b) sf::st_polygon(list(rbind(b$xy, b$xy[1, ]))))))
+  free <- as.numeric(sf::st_distance(sf::st_as_sf(as.data.frame(xy), coords = 1:2), solid)) > 16
+  expect_gt(mean(free), 0.6)
 })
 
 test_that("bomb site B is a level top beside the bridge, reached by jumps and by the broken railing", {

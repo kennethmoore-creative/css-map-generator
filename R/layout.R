@@ -100,8 +100,16 @@ standing_models <- c(
   "models/props/de_tides/vending_cart.mdl",
   "models/props/de_train/barrel.mdl",
   "models/props_c17/furnituredresser001a.mdl",
-  "models/props_c17/furniturewashingmachine001a.mdl"
-)
+  "models/props_c17/furniturewashingmachine001a.mdl",
+  "models/props/cs_militia/barstool01.mdl", "models/props/cs_office/cardboard_box01.mdl", "models/props/cs_office/cardboard_box02.mdl",
+  "models/props/cs_office/coffee_mug.mdl", "models/props/cs_office/file_box.mdl", "models/props/cs_office/file_cabinet1.mdl",
+  "models/props/cs_office/offcertificatea.mdl", "models/props/cs_office/offpaintinga.mdl", "models/props/cs_office/offpaintingb.mdl",
+  "models/props/cs_office/offpaintingd.mdl", "models/props/cs_office/paper_towels.mdl", "models/props/cs_office/phone.mdl",
+  "models/props/cs_office/radio.mdl", "models/props/cs_office/trash_can.mdl", "models/props/cs_office/water_bottle.mdl",
+  "models/props/de_inferno/picture1.mdl", "models/props/de_inferno/picture2.mdl", "models/props/de_inferno/picture3.mdl",
+  "models/props/de_inferno/potted_plant2.mdl", "models/props/de_inferno/potted_plant3.mdl", "models/props_c17/metalpot001a.mdl",
+  "models/props_interiors/furniture_lamp01a.mdl", "models/props_interiors/pot01a.mdl", "models/props_junk/garbage_coffeemug001a.mdl",
+  "models/props_junk/garbage_milkcarton001a.mdl", "models/props_junk/plasticcrate01a.mdl", "models/props_junk/shoe001a.mdl")
 
 zone_grid <- function(r) {
   as.matrix(expand.grid(seq(r[1], r[3], length.out = 9), seq(r[2], r[4], length.out = 9)))

@@ -53,7 +53,7 @@ estate_villa <- function(k, f) {
   estate_wall(k, "x", -386, -360, 360, two, top, w, list(win(-210, 120, two), door(120, 64, two), win(270, 100, two)))
   estate_wall(k, "x", 386, -360, 360, two, top, w, list(win(60, 100, two), win(250, 80, two)))
   estate_wall(k, "y", 356, -382, 382, two, top, w, list(win(-262, 130, two), door(-30, 60, two), win(230, 100, two)))
-  estate_wall(k, "y", -356, -382, 382, two, top, w, list(win(-270, 110, two), door(230, 56, two)))
+  estate_wall(k, "y", -356, -382, 382, two, top, w, list(win(-270, 110, two)))
   estate_wall(k, "x", -150, -352, -64, two, top, n, list(door(-200, 60, two)))
   estate_wall(k, "y", -60, -382, 382, two, top, n, list(door(-300, 60, two), door(-70, 72, two), door(230, 60, two)))
   estate_wall(k, "x", -146, -56, 352, two, top, n, list(door(80, 64, two)))
@@ -109,9 +109,66 @@ estate_villa <- function(k, f) {
   p("props/cs_militia/couch", 280, 138, two, 180, 34); p("props/cs_office/table_coffee", 270, 78, two, 90); p("props/cs_office/plant01", 330, -116, two, 0)
   p("props/cs_militia/bunkbed", 296, 352, two, 90, 34); p("props_c17/furnituredresser001a", -34, 330, two + 41, 0)
   p("props/cs_office/shelves_metal", -180, 178, two, 90)
+  estate_clutter(k, p, two)
   k$goal("living room", 120, -260, 8); k$goal("kitchen", 60, 220, 8); k$goal("laundry", -120, 260, 8); k$goal("stair landing", -104, 116, 78)
   k$goal("big bedroom", 100, -260, two); k$goal("landing", -190, -80, two); k$goal("family room", 60, 20, two)
   k$goal("south balcony", 150, -424, two); k$goal("east balcony", 440, -30, two); k$goal("roof terrace", 200, 230, roof)
+}
+
+# The lived-in layer of the target house: rugs, pictures, kitchen things and clutter, after
+# the militia house. two = height of the upper floor
+estate_clutter <- function(k, p, two) {
+  m <- k$m
+  rug <- function(x0, y0, x1, y1, z, mat = m$rug) k$box(x0, y0, x1, y1, z, z + 0.5, mat)
+  hang <- function(model, x, y, z, turn) k$prop(paste0("models/props/", model, ".mdl"), x, y, z, turn, 4, solid = 0) # on a wall
+  small <- function(model, x, y, z, turn = 0) k$prop(paste0("models/", model, ".mdl"), x, y, z, turn, 4, solid = 0) # on a table
+  # Pictures: de_inferno's hang with 0 facing east, cs_office's with 0 facing north
+  # Living room
+  rug(4, -262, 190, -158, 8); p("props/cs_office/sofa_chair", 40, -350, 8, 90, 26); p("props_interiors/furniture_lamp01a", -42, -366, 42, 0, 9)
+  hang("de_inferno/picture1", -56, -210, 90, 0); hang("cs_office/offpaintingd", 300, -150, 74, 180)
+  small("props/cs_office/coffee_mug", 40, -196, 32); small("props/cs_office/radio", 46, -230, 32, 20)
+  # Study
+  rug(-262, -350, -150, -216, 8, m$mat); p("props/cs_office/chair_office", -304, -216, 8, 80, 13); p("props/cs_office/file_cabinet1", -80, -368, 8, 180, 14)
+  p("props/cs_office/file_box", -80, -366, 71, 80, 8); p("props/cs_militia/newspaperstack01", -84, -172, 8, 15, 14)
+  hang("cs_office/offpaintingb", -110, -154, 74, 180); hang("cs_office/offcertificatea", -306, -154, 92, 180)
+  # Stair hall: a bench to take shoes off
+  p("props/cs_militia/wood_bench", -343, -70, 8, 90, 12); small("props_junk/shoe001a", -330, -20, 12, 30); hang("de_inferno/picture2", -352, -70, 80, 0)
+  # Dining hall
+  rug(160, -14, 300, 74, 8); p("props/de_inferno/chairantique", 204, 60, 8, 330, 12); p("props/de_inferno/chairantique", 258, 0, 8, 150, 12)
+  p("props/cs_militia/gun_cabinet", 336, 112, 8, 180, 16); hang("de_inferno/picture3", 352, -100, 80, 180); hang("cs_office/offpaintinga", 20, 156, 70, 180)
+  small("props_interiors/pot01a", 230, 30, 48); small("props/cs_office/coffee_mug", 218, 46, 43)
+  p("props/de_inferno/potted_plant3", 326, -118, 8, 0, 22)
+  # Kitchen
+  small("props/cs_militia/microwave01", 74, 370, 44, 270); small("props_c17/metalpot001a", 92, 278, 51); small("props_interiors/pot01a", 336, 312, 59)
+  small("props_junk/garbage_milkcarton001a", 188, 284, 52, 40); small("props_junk/garbage_coffeemug001a", 160, 272, 47); small("props/cs_office/paper_towels", -40, 370, 44)
+  for (x in c(100, 170)) p("props/cs_militia/barstool01", x, 246, 8, x, 10)
+  p("props/cs_office/trash_can", -42, 336, 8, 0, 10); p("props/cs_militia/food_stack", 260, 194, 8, 0, 40); hang("cs_militia/oldphone01", -56, 290, 66, 0)
+  # Laundry
+  p("props/cs_militia/boxes_frontroom", -290, 338, 8, 0, 44); small("props_junk/plasticcrate01a", -230, 184, 60); p("props/cs_militia/newspaperstack01", -200, 364, 8, 0, 14)
+  p("props_junk/plasticcrate01a", -160, 182, 16, 80, 12)
+  # Main bedroom
+  rug(150, -330, 250, -230, two, m$mat); p("props/de_inferno/furnituredrawer001a", 338, -294, two + 20, 180, 18); p("props_interiors/furniture_lamp01a", 340, -262, two + 34, 0, 9)
+  p("props/cs_militia/footlocker01_closed", 236, -350, two + 12, 0, 18); p("props/cs_office/sofa_chair", 180, -178, two, 270, 26)
+  hang("de_inferno/picture1", -56, -260, two + 80, 0); hang("cs_office/offpaintingd", 230, -150, two + 64, 180); small("props/cs_office/phone", 336, -290, two + 40, 90)
+  # Bedroom over the study
+  rug(-250, -320, -130, -220, two); p("props_c17/furnituredresser001a", -334, -188, two + 41, 0, 26); p("props/cs_militia/footlocker01_closed", -238, -356, two + 12, 0, 18)
+  p("props/cs_office/chair_office", -92, -360, two, 130, 13); hang("cs_office/offpaintingb", -110, -154, two + 66, 180)
+  # Upstairs hall
+  p("props/cs_militia/wood_bench", -343, -70, two, 90, 12); hang("de_inferno/picture3", -352, -70, two + 72, 0); p("props/de_inferno/potted_plant2", -322, 126, two, 0, 24)
+  # Family room
+  rug(200, 30, 340, 118, two); p("props/cs_militia/television_console01", 262, -110, two, 90, 32); p("props/cs_militia/gun_cabinet", -40, 64, two, 0, 16)
+  p("props/cs_militia/newspaperstack01", 206, 138, two, 0, 14); p("props/cs_militia/caseofbeer01", 196, -126, two, 20, 9)
+  hang("cs_office/offpaintinga", 40, 156, two + 66, 180); hang("cs_militia/mountedfish01", -56, 116, two + 66, 0)
+  small("props_junk/garbage_coffeemug001a", 262, 78, two + 27); small("props/cs_office/water_bottle", 284, 74, two + 30)
+  # Children's room
+  rug(60, 250, 200, 330, two, m$mat); k$box(6, 342, 84, 382, two, two + 30, m$timber); small("props/cs_office/computer", 40, 358, two + 30, 270)
+  p("props/cs_office/chair_office", 44, 322, two, 90, 13); p("props/cs_militia/footlocker01_closed", 336, 298, two + 12, 180, 18)
+  hang("de_inferno/picture1", -56, 282, two + 74, 0); hang("cs_office/offpaintingd", 60, 164, two + 64, 0)
+  # Store room by the terrace stairs
+  p("props/cs_office/cardboard_box01", -84, 366, two, 12, 13); small("props/cs_office/cardboard_box02", -86, 366, two + 19, 40); p("props/cs_office/cardboard_box01", -84, 336, two, 80, 13)
+  p("props/cs_militia/newspaperstack01", -84, 186, two, 0, 14)
+  # Balcony over the front door
+  p("props/de_tides/patio_chair2", 250, -428, two, 100, 17); p("props/de_tides/patio_chair2", 300, -426, two, 75, 17); p("props/de_inferno/claypot01", -36, -430, two, 0, 15)
 }
 
 # The estate's entrance: two lanes, a guard post on the median, green beam with the name

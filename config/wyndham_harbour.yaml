@@ -152,10 +152,12 @@ fittings:
   - {type: sign, text: CAFE, at: [-292, 813, 112], angle: -9.3, color: navy, size: 26}
   - {type: counter, at: [-330, 960], angle: -9.3, size: [110, 70], color: red}
   # Ladder to the roof from the street, and a short one back up from the lower roof over the archway
-  - {type: apartments, name: lookout, at: [-775, 416], angle: -9.3, size: [180, 140, 4], color: grey, ladders: [[w, 10, 0], [e, 0, 366]]}
+  - {type: apartments, name: lookout, at: [-775, 416], angle: -9.3, size: [180, 140, 4], color: grey, ladders: [[w, 10, 0], [e, 0, 366]],
+     cover: [["n", -45, 70], ["n", 48, 60], [s, 56, 60], [w, -42, 44], [w, 50, 32], [e, -46, 40], [e, 46, 40]]}
   - {type: apartments, at: [-435, 360], angle: -9.3, size: [220, 140, 4], color: grey}
   - {type: apartments, at: [-615, 390], angle: -9.3, size: [140, 140, 3], upper: 118, color: white}       # over the archway
-  - {type: apartments, at: [-868, 140], angle: 80.7, size: [390, 130, 4], color: white}
+  - {type: apartments, at: [-868, 140], angle: 80.7, size: [390, 130, 4], color: white,
+     cover: [["n", -120, 80], ["n", 20, 80], [s, -60, 80], [s, 90, 80], [w, 0, 70]]}
   - {type: apartments, at: [-418, 180], angle: 80.7, size: [210, 130, 3], color: white}
   - {type: planter, at: [-640, 130], angle: -9.3, size: [130, 50]}
   - {type: bed, at: [-690, 230], angle: -9.3, size: [110, 60]}

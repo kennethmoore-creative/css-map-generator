@@ -4,8 +4,8 @@
 
 read_mall <- function(cfg) {
   or <- function(x, default) if (is.null(x)) default else x
-  check_keys(cfg$areas, c("name", "kind", "rect", "shape", "ceiling", "bright", "floor", "wall"))
-  check_keys(cfg$fittings, c("name", "type", "at", "angle", "size", "text", "color", "style", "seed", "enabled"))
+  check_keys(cfg$areas, c("name", "kind", "rect", "shape", "ceiling", "bright", "floor", "wall", "brand"))
+  check_keys(cfg$fittings, c("name", "type", "at", "angle", "size", "text", "color", "style", "open", "seed", "enabled"))
   check_keys(cfg$fronts, c("text", "at", "width", "color", "style"))
   check_keys(cfg$props, c("model", "at", "z", "angle", "radius", "solid", "enabled"))
   check_keys(cfg$bomb_sites, c("name", "at", "size", "angle"))
@@ -63,7 +63,13 @@ read_mall <- function(cfg) {
       d <- (e$b - e$a) / e$len
       n <- c(-d[2], d[1]) * 4 # the area is on the left
       xy <- round(rbind(e$a, e$b, e$b + n, e$a + n))
-      if (e$len >= 8) solid(xy, 0, a$ceiling, a$wall, kind = "lining")
+      if (e$len < 8) next
+      solid(xy, 0, a$ceiling, a$wall, kind = "lining")
+      if (is.null(a$brand)) next
+      strip <- round(rbind(e$a + n, e$b + n, e$b + n * 1.25, e$a + n * 1.25)) # the store's colour, above the doors and along the floor
+      if (abs(d[1]) > 0.01 && abs(d[2]) > 0.01) strip <- round(rbind(e$a, e$b, e$b + n * 1.6, e$a + n * 1.6)) # slanted: rounding needs more depth
+      solid(strip, 144, 184, m[[a$brand]], kind = "lining")
+      solid(strip, 0, 8, m[[a$brand]], kind = "lining")
     }
   }
 
