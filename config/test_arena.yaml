@@ -1,0 +1,61 @@
+# Stage 1 test arena. Units are Source units: 1 unit = 1 inch, 39.37 = 1 metre.
+# x runs west to east, y runs south (T) to north (CT). Centre of map is 0, 0.
+name: de_testarena
+size: 2048          # inside width and depth (52 m)
+wall_height: 256    # visible boundary wall
+sky_height: 768     # invisible ceiling
+skyname: sky_dust
+
+materials:
+  ground: concrete/concretefloor024a
+  boundary: concrete/concretewall011b
+  building: brick/brickwall003a
+  roof: concrete/prodroofa
+  screen: de_cbble/outwall01
+  crate: de_cbble/cratebig01
+  site: concrete/concretefloor001a
+
+# rect = [west, south, east, north]; angle = degrees anticlockwise
+buildings:
+  - {name: west_south, rect: [-640, -480, -320, -120], height: 224}
+  - {name: west_north, rect: [-640, 40, -320, 400], height: 192, material: de_dust/residwall01}
+  - {name: east_south, rect: [320, -480, 640, -120], height: 192, material: de_dust/sitebwall14a}
+  - {name: east_north, rect: [320, 40, 640, 400], height: 224}
+  - {name: mid_tower, center: [0, 0], radius: 144, sides: 6, angle: 17, height: 256, material: de_cbble/outwall01}
+
+# Free-standing walls that break up long views
+screens:
+  - {name: t_screen, rect: [-260, -656, 260, -640], height: 128}
+  - {name: ct_screen, rect: [-260, 640, 260, 656], height: 128}
+  - {name: west_lane_a, rect: [-1024, -216, -840, -200], height: 128}
+  - {name: west_lane_b, rect: [-824, 160, -640, 176], height: 128}
+  - {name: east_lane_a, rect: [840, 200, 1024, 216], height: 128}
+
+crates:   # at = [x, y]; base = height of the underside
+  - {at: [784, 592], size: 96, angle: 0}
+  - {at: [880, 704], size: 64, angle: 20}
+  - {at: [-784, 592], size: 96, angle: 0}
+  - {at: [-880, 704], size: 64, angle: -20}
+  - {at: [-150, -330], size: 64, angle: 10}
+  - {at: [-86, -330], size: 48, angle: 0}
+  - {at: [150, 330], size: 64, angle: 10}
+  - {at: [86, 330], size: 48, angle: 0}
+  - {at: [920, -360], size: 64, angle: 30}
+
+props:    # stock models; at = [x, y, z]
+  - {model: models/props/cs_militia/van.mdl, at: [760, -60, 0], angle: 20, radius: 120}
+  - {model: models/props/de_nuke/car_nuke.mdl, at: [-930, 330, 0], angle: 8, radius: 105}
+  - {model: models/props/de_nuke/car_nuke_red.mdl, at: [-740, -640, 0], angle: 75, radius: 105}
+  - {model: models/props/de_inferno/tree_small.mdl, at: [800, -760, 0], angle: 40, radius: 40}
+
+bomb_sites:
+  - {name: A, rect: [704, 512, 960, 768]}
+  - {name: B, rect: [-960, 512, -704, 768]}
+
+spawns:   # rows x cols grid of players, centred on "at"
+  t:  {at: [0, -880], rows: 2, cols: 8, spacing: 72, facing: 90}
+  ct: {at: [0, 880], rows: 2, cols: 8, spacing: 72, facing: 270}
+
+buy_zones:
+  t:  [-480, -1008, 480, -720]
+  ct: [-480, 720, 480, 1008]

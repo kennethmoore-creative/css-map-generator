@@ -1,0 +1,398 @@
+# Pacific Werribee shopping centre, redrawn from its public floor plan as a bomb
+# map. All numbers are Source units (39.37 = 1 metre); x runs west to east, y
+# south to north, and 0, 0 is the middle. The building is 150 x 100 m.
+#
+# Main corridors and big stores keep their real places. Small shops are fronts
+# only and are placed automatically along the mall walls.
+name: de_pacificwerribee
+width: 5904
+depth: 3936
+sky_height: 320
+wall_height: 160
+skyname: sky_dust
+light_color: 255 246 232
+
+materials:
+  ground: concrete/concretefloor024a
+  boundary: plaster/offwllb
+  wall: plaster/offwllb
+  pier: concrete/concretewall015a
+  shop_floor: tile/tilefloor012a
+  shop_ceiling: tile/ceilingtilea
+  lamp: glass/offlightcover
+  glow: lights/white001
+  glass: glass/offwndwb
+  frame: metal/metalwall032a
+  shutter: metal/metalshutters001a
+  counter: tile/tilefloor012a
+  white: plaster/offwllb
+  black: halflife/black
+  red: metal/metalwall013a
+  yellow: halflife/c3a2b_reac
+  blue: de_nuke/nukmetwalli
+  navy: de_chateau/cnstrcttarpb
+  teal: props/metalbox003a
+  green: metal/metalwall061h
+  orange: wood/woodwall014a
+  sand: plaster/plasterwall022a
+  wood: wood/woodfloor007a
+  carpet: carpet/offflrb
+  lampshade: lights/white001
+  tread: metal/metalstair001a
+  line: plaster/offwllb
+  leaves: nature/grassfloor002a
+  fruit: [cs_italy/misc_fr00t_1, cs_italy/misc_fr00t_2, cs_italy/misc_fr00t_5, halflife/c3a2b_reac, wood/woodwall014a]
+  books: [de_chateau/booksa, de_chateau/booksd]
+
+kinds:                      # how each sort of area looks; an area can override ceiling, floor and wall
+  mall: {ceiling: 272, floor: tile/tilefloor011a, tiles: plaster/offwllb, bright: 95, shops: true}
+  store: {ceiling: 224, floor: tile/tilefloor012a, tiles: tile/ceilingtilea, bright: 75}
+  passage: {ceiling: 136, floor: tile/tilefloor012a, tiles: tile/ceilingtilea, bright: 38}
+  carpark: {ceiling: 160, floor: concrete/concretefloor024a, tiles: concrete/concretewall015a, bright: 40, wall: concrete/concretewall015a}
+  outdoor: {ceiling: 320, floor: concrete/concretefloor033a, tiles: plaster/offwllb, bright: 0, wall: brick/brickwall003a}
+
+areas:                      # rect = [west, south, east, north]; where two overlap, the first wins
+  # Main corridors
+  - {name: west mall, kind: mall, rect: [-2100, -1400, -1876, 1880]}
+  - {name: north mall west, kind: mall, rect: [-1876, 40, -240, 264]}
+  - {name: food court west, kind: mall, rect: [-1876, 264, -1500, 480]}
+  - {name: centre court, kind: mall, rect: [-240, 20, 720, 380]}
+  - {name: north mall east, kind: mall, rect: [720, 90, 1250, 310]}
+  - {name: food court east, kind: mall, rect: [1250, -20, 1660, 520]}
+  - {name: coles mall, kind: mall, rect: [-240, 380, -32, 1700]}
+  - {name: bank mall, kind: mall, rect: [1440, 520, 1660, 1700]}
+  - {name: south mall west, kind: mall, shape: [[-1876, -930], [-1050, -970], [-1050, -730], [-1876, -690]]}
+  - {name: south mall middle, kind: mall, shape: [[-1050, -970], [650, -970], [650, -730], [-1050, -730]]}
+  - {name: south mall east, kind: mall, shape: [[650, -970], [1330, -1030], [1330, -790], [650, -730]]}
+  - {name: myer court, kind: mall, shape: [[1330, -1030], [1910, -1170], [2130, -950], [1330, -790]]}
+  - {name: rebel mall, kind: mall, rect: [-240, -730, -32, 20]}
+  - {name: middle mall, kind: mall, rect: [580, -730, 790, 20]}
+  - {name: cinema mall, kind: mall, shape: [[1440, -20], [1720, -930], [1980, -960], [1660, -20]]}
+  - {name: urban diner corridor, kind: mall, rect: [1660, 180, 2200, 400]}
+  - {name: urban diner, kind: mall, rect: [2200, 60, 2870, 520]}
+  - {name: cinema link, kind: mall, ceiling: 224, rect: [2460, -260, 2680, 60]}
+  - {name: cinema foyer, kind: mall, floor: props/carpetfloor001a, shape: [[2400, -740], [2870, -1210], [2870, -260], [2400, -260]]}
+  - {name: barber drive entrance, kind: mall, ceiling: 224, rect: [-2560, -830, -2100, -640]}
+  # Big stores
+  - {name: big w, kind: store, rect: [-2920, -580, -2310, 800], wall: de_nuke/nukmetwalli}
+  - {name: coles, kind: store, rect: [-1000, 500, -380, 1480], wall: tile/tilewall006a}
+  - {name: kmart, kind: store, bright: 52, rect: [160, 520, 1180, 1700], wall: plaster/offwllb}
+  - {name: myer, kind: store, ceiling: 288, floor: tile/tilefloor021a, wall: plaster/prodwllb, shape: [[1770, -1340], [2330, -1900], [2890, -1340], [2330, -780]]}
+  - {name: rebel court, kind: store, ceiling: 288, floor: wood/woodfloor007a, wall: plaster/offwllb, rect: [-1560, -610, -1160, -300]}
+  - {name: rebel, kind: store, ceiling: 288, floor: tile/tilefloor021a, wall: plaster/offwllb, rect: [-1790, -610, -320, -40]}
+  - {name: salon, kind: store, ceiling: 288, floor: tile/tilefloor011a, wall: plaster/prodwllb, rect: [48, -650, 500, -60]}
+  - {name: uniqlo, kind: store, floor: wood/woodfloor007a, wall: plaster/offwllb, shape: [[870, -660], [1545, -660], [1376, -100], [1170, -100], [1170, 5], [870, 5]]}
+  # Doorways and back ways
+  - {name: rebel front, kind: passage, rect: [-1100, -40, -880, 40]}
+  - {name: rebel south, kind: passage, rect: [-800, -735, -640, -610]}
+  - {name: rebel stockroom door, kind: passage, rect: [-1876, -160, -1790, -60], floor: concrete/concretefloor024a}
+  - {name: bridge door west, kind: passage, ceiling: 240, rect: [-320, -480, -240, -380]}   # the skybridge starts 128 up
+  - {name: bridge door east, kind: passage, ceiling: 240, rect: [-32, -480, 48, -380]}
+  - {name: salon front, kind: passage, rect: [200, -60, 340, 20]}
+  - {name: salon side, kind: passage, rect: [500, -250, 580, -130]}
+  - {name: salon hatch, kind: passage, ceiling: 56, rect: [360, -735, 424, -650]}   # crouch to get through
+  - {name: uniqlo west, kind: passage, rect: [790, -420, 870, -290]}
+  - {name: uniqlo north, kind: passage, rect: [950, 5, 1090, 90]}
+  - {name: uniqlo south, kind: passage, rect: [1150, -800, 1290, -660]}
+  - {name: uniqlo back door, kind: passage, rect: [1400, -400, 1560, -310]}
+  - {name: big w front, kind: passage, rect: [-2310, 10, -2100, 240]}
+  - {name: big w side, kind: passage, rect: [-2500, -640, -2380, -580]}
+  - {name: coles front, kind: passage, rect: [-900, 264, -740, 500]}
+  - {name: coles side, kind: passage, rect: [-380, 1230, -240, 1400]}
+  - {name: kmart front, kind: passage, rect: [560, 380, 800, 520]}
+  - {name: kmart west, kind: passage, rect: [-32, 700, 160, 860]}
+  - {name: kmart east, kind: passage, rect: [1180, 1000, 1440, 1160]}
+  - {name: myer front, kind: passage, shape: [[1965, -1145], [2105, -1005], [2090, -990], [1950, -1130]]}
+  - {name: myer cinema door, kind: passage, shape: [[2540, -990], [2680, -1130], [2735, -1075], [2595, -935]]}
+  - {name: myer car park door, kind: passage, shape: [[1980, -1550], [2120, -1690], [2075, -1735], [1935, -1595]]}
+  - {name: service corridor, kind: passage, rect: [-1876, 1380, -1500, 1540], floor: concrete/concretefloor024a, wall: concrete/concretewall015a}
+  - {name: loading dock, kind: outdoor, rect: [-1500, 860, -1110, 1700]}
+  - {name: coles stockroom, kind: passage, rect: [-1110, 960, -1000, 1100], floor: concrete/concretefloor024a}
+  - {name: car park, kind: carpark, shape: [[-1700, -1860], [2200, -1860], [1580, -1240], [-1700, -1240]]}
+  - {name: target entrance, kind: passage, rect: [-1876, -1390, -1700, -1230]}
+  - {name: uniqlo entrance, kind: passage, rect: [600, -1240, 800, -960]}
+  - {name: myer entrance, kind: passage, rect: [1390, -1240, 1560, -1030]}
+
+skylights:                  # glass roof over the corridors
+  - [-1780, 128, -1300, 176]
+  - [-1180, 128, -300, 176]
+  - [60, 100, 460, 300]
+  - [-900, -874, -300, -826]
+  - [-20, -874, 540, -826]
+  - [820, 176, 1160, 224]
+  - [1400, 120, 1520, 380]
+  - [2350, 180, 2720, 380]
+  - [-2012, 520, -1964, 1300]
+  - [-160, 520, -112, 1160]
+
+shopfronts:                 # small shops, placed automatically
+  seed: 5
+  depth: 64
+  width: 224                # usual width; stretched or squeezed to fit
+  widest: 290
+  narrowest: 110
+  corner: 74                # plain wall left at each corner
+  named_share: 0.5
+  colors: [red, yellow, blue, navy, teal, orange, sand, green, black]
+  styles: [window, window, window, window, window, window, food, shutter]
+  names: [CAFE, BOOKS, SHOES, PIZZA, SUSHI, OPTICAL, PHONES, GAMES, TRAVEL, FLOWERS, BAKERY, JUICE, HAIR, NAILS, TOYS,
+          CHEMIST, DENIM, SURF, GIFTS, WATCHES, BANK, NEWS, KEBABS, DONUTS, TEA, HATS, SPORT, PETS, MUSIC, LUGGAGE]
+
+fronts:                     # closed fronts at particular places; styles: window, food, shutter, entry (doors outside)
+  - {text: TARGET, at: [-2100, -1190], width: 330, color: red, style: window}
+  - {text: WOOLWORTHS, at: [-2100, 1690], width: 330, color: green, style: window}
+  - {text: BEST&LESS, at: [-1876, -350], width: 280, color: blue, style: window}
+  - {text: JB HI-FI, at: [1810, -450], width: 270, color: yellow, style: window}
+  - {text: H&M, at: [100, -970], width: 260, color: red, style: window}
+  - {text: CINEMAS, at: [2870, -640], width: 340, color: navy, style: food}
+  - {text: PIZZA, at: [-1690, 480], width: 200, color: red, style: food}
+  - {text: NOODLES, at: [1660, 0], width: 150, color: orange, style: food}
+  - {text: BURGERS, at: [2400, 520], width: 230, color: yellow, style: food}
+  - {text: GRILL, at: [2650, 520], width: 230, color: orange, style: food}
+  - {text: EXIT, at: [-136, 1700], width: 180, color: green, style: entry}
+  - {text: EXIT, at: [1550, 1700], width: 190, color: green, style: entry}
+  - {text: EXIT, at: [-1988, 1880], width: 190, color: green, style: entry}
+  - {text: EXIT, at: [2870, 290], width: 300, color: green, style: entry}
+  - {text: EXIT, at: [-2560, -735], width: 170, color: green, style: entry}
+
+fittings:                   # furniture; designs in R/mall_fittings.R. Sizes: length, depth, height
+  - {type: sign, text: BIG W, at: [-2099, 125], angle: 90, color: blue, size: 56}
+  - {type: sign, text: COLES, at: [-820, 263], angle: 0, color: red, size: 56}
+  - {type: sign, text: COLES, at: [-239, 1315], angle: 90, color: red, size: 48}
+  - {type: sign, text: KMART, at: [680, 379], angle: 0, color: navy, size: 60}
+  - {type: sign, text: KMART, at: [-33, 780], angle: 270, color: navy, size: 50}
+  - {type: sign, text: KMART, at: [1441, 1080], angle: 90, color: navy, size: 50}
+  - {type: sign, text: MYER, at: [2019, -1061], angle: 225, color: black, size: 60}
+  - {type: sign, text: MYER, at: [2666, -1004], angle: 135, color: black, size: 56}
+  - {type: sign, text: MYER, at: [2004, -1666], angle: 315, color: black, size: 11}
+  - {type: sign, text: CAR PARK, at: [-1877, -1310], angle: 270, color: green, size: 22}
+  - {type: sign, text: CAR PARK, at: [700, -967], angle: 180, color: green, size: 30}
+  - {type: sign, text: CAR PARK, at: [1475, -1063], angle: 193, color: green, size: 24}
+  - {type: sign, text: CINEMAS, at: [2570, 61], angle: 180, color: red, size: 34}
+  # Kmart, bomb site A
+  - {type: site, text: A, at: [400, 1400]}
+  - {type: checkout, at: [290, 640], color: red}
+  - {type: checkout, at: [390, 640], color: red}
+  - {type: checkout, at: [490, 640], color: red}
+  - {type: checkout, at: [890, 640], color: red}
+  - {type: checkout, at: [990, 640], color: red}
+  - {type: checkout, at: [1090, 640], color: red}
+  - {type: gondola, at: [280, 1090], angle: 90, size: [300, 84]}
+  - {type: gondola, at: [400, 1090], angle: 90, size: [300, 84]}
+  - {type: gondola, at: [520, 1090], angle: 90, size: [300, 84], style: books}
+  - {type: rack, at: [880, 800], size: [120]}
+  - {type: rack, at: [880, 890], size: [120]}
+  - {type: rack, at: [1040, 800], size: [120]}
+  - {type: rack, at: [1040, 890], size: [120]}
+  - {type: table, at: [720, 860], size: [110, 60]}
+  - {type: gondola, at: [1010, 1340], size: [250, 84]}
+  - {type: gondola, at: [1010, 1480], size: [250, 56]}
+  - {type: pallet, style: high, at: [690, 1420], angle: 0}
+  - {type: pallet, style: low, at: [640, 1580], angle: 0}
+  - {type: pallet, style: low, at: [800, 1210], angle: 90}
+  - {type: fridges, at: [700, 1695], angle: 0, size: [760], color: navy}
+  - {type: fridges, at: [165, 1200], angle: 90, size: [460], color: red}
+  - {type: beds, at: [980, 1590]}
+  - {type: lounge, at: [830, 1560], angle: 90}
+  - {type: column, at: [440, 860], size: [36]}
+  - {type: column, at: [700, 1010], size: [36]}
+  - {type: column, at: [590, 1270], size: [36]}
+  - {type: column, at: [1130, 1220], size: [36]}
+  # Coles
+  - {type: gondola, at: [-860, 870], angle: 90, size: [340, 84], color: red}
+  - {type: gondola, at: [-740, 870], angle: 90, size: [340, 84], color: red}
+  - {type: gondola, at: [-620, 870], angle: 90, size: [340, 84], color: red}
+  - {type: gondola, at: [-500, 870], angle: 90, size: [340, 84], color: red}
+  - {type: gondola, at: [-770, 1290], size: [230, 84], color: red}
+  - {type: gondola, at: [-770, 1180], size: [230, 60], color: red}
+  - {type: checkout, at: [-510, 1205], angle: 90, color: red}
+  - {type: checkout, at: [-510, 1315], angle: 90, color: red}
+  - {type: checkout, at: [-510, 1425], angle: 90, color: red}
+  - {type: produce, at: [-610, 590], size: [230]}
+  - {type: produce, at: [-440, 590], size: [70]}
+  - {type: fridges, at: [-790, 1475], angle: 0, size: [380], color: red}
+  - {type: fridges, at: [-995, 1290], angle: 90, size: [280], color: red}
+  - {type: fridges, at: [-385, 860], angle: 270, size: [380], color: red}
+  # Big W
+  - {type: gondola, at: [-2800, 500], angle: 90, size: [360, 84], color: blue}
+  - {type: gondola, at: [-2680, 500], angle: 90, size: [360, 84], color: blue}
+  - {type: gondola, at: [-2560, 500], angle: 90, size: [360, 84], color: blue}
+  - {type: rack, at: [-2420, 420], size: [120]}
+  - {type: rack, at: [-2420, 510], size: [120]}
+  - {type: rack, at: [-2420, 600], size: [120]}
+  - {type: checkout, at: [-2430, -60], angle: 90, color: blue}
+  - {type: checkout, at: [-2430, 300], angle: 90, color: blue}
+  - {type: table, at: [-2800, 20], size: [130, 70]}
+  - {type: table, at: [-2610, 60], size: [130, 70]}
+  - {type: beds, at: [-2780, 210]}
+  - {type: fridges, at: [-2915, -330], angle: 90, size: [380], color: blue}
+  - {type: column, at: [-2760, -110], size: [36]}
+  - {type: column, at: [-2470, -170], size: [36]}
+  - {type: column, at: [-2500, 160], size: [36]}
+  # Myer, bomb site B. The store is turned 45 degrees
+  - {type: site, text: B, at: [2316, -1326], angle: 45}
+  - {type: mezzanine, at: [2507, -1715], angle: 45, size: [530, 150, 112]}
+  - {type: counter, at: [2026, -1319], angle: 45, size: [120, 120], color: red}
+  - {type: counter, at: [2309, -1036], angle: 45, size: [120, 120], color: navy}
+  - {type: column, at: [2136, -1379], angle: 45, size: [36]}
+  - {type: column, at: [2369, -1146], angle: 45, size: [36]}
+  - {type: column, at: [2312, -1556], angle: 45, size: [36]}
+  - {type: column, at: [2546, -1322], angle: 45, size: [36]}
+  - {type: rack, at: [2019, -1467], angle: 135, size: [110]}
+  - {type: rack, at: [2238, -1616], angle: 45, size: [110]}
+  - {type: table, at: [2330, -1425], angle: 45, size: [100, 56]}
+  - {type: table, at: [2634, -1220], angle: 45, size: [100, 60]}
+  - {type: table, at: [2471, -1043], angle: 135, size: [90, 56]}
+  - {type: rack, at: [2599, -1524], angle: 45, size: [120]}
+  - {type: lounge, at: [2740, -1382], angle: 45}
+  # Rebel Sport: stockroom at the west end, court, upper floor with the skybridge
+  - {type: sign, text: REBEL, at: [-990, 41], angle: 180, color: black, size: 56}
+  - {type: sign, text: REBEL, at: [-720, -731], angle: 0, color: black, size: 48}
+  - {type: wall, at: [-1600, -555], angle: 90, size: [110, 12, 288], color: red}
+  - {type: wall, at: [-1600, -205], angle: 90, size: [330, 12, 288], color: red}
+  - {type: pallet, style: low, at: [-1725, -480]}
+  - {type: hoop, at: [-1560, -455], angle: 90, size: [380, 290]}
+  - {type: mezzanine, style: mirror, at: [-320, -310], angle: 90, size: [300, 150, 128]}
+  - {type: bridge, at: [-136, -430], size: [208, 100, 128, 80]}
+  - {type: checkout, at: [-1170, -140], color: black}
+  - {type: checkout, at: [-810, -140], color: black}
+  - {type: rack, at: [-1400, -130], size: [120]}
+  - {type: rack, at: [-1400, -220], size: [120]}
+  - {type: gondola, at: [-1060, -420], angle: 90, size: [250, 84], color: black}
+  - {type: gondola, at: [-930, -420], angle: 90, size: [250, 84], color: black}
+  - {type: table, at: [-600, -470], angle: 90, size: [120, 60]}
+  - {type: treadmill, at: [-740, -290]}
+  - {type: treadmill, at: [-670, -290]}
+  - {type: treadmill, at: [-600, -290]}
+  - {type: column, at: [-1120, -260], size: [36]}
+  - {type: column, at: [-560, -130], size: [36]}
+  # Salon and barber
+  - {type: sign, text: SALON, at: [270, 21], angle: 180, color: navy, size: 48}
+  - {type: sign, text: BARBER, at: [581, -190], angle: 90, color: red, size: 34}
+  - {type: mezzanine, at: [48, -330], angle: 270, size: [320, 150, 128]}
+  - {type: barber, at: [350, -390], angle: 90, size: [270]}
+  - {type: counter, at: [430, -105], size: [100, 70], color: navy}
+  - {type: planter, at: [470, -560], angle: 90, size: [120, 50]}
+  # Uniqlo: the changing rooms hide the back door
+  - {type: sign, text: UNIQLO, at: [789, -355], angle: 270, color: red, size: 44}
+  - {type: sign, text: UNIQLO, at: [1020, 91], angle: 180, color: red, size: 44}
+  - {type: sign, text: UNIQLO, at: [1220, -782], angle: -5, color: red, size: 40}
+  - {type: wall, at: [1290, -355], angle: 90, size: [216, 8, 104], color: red}
+  - {type: wall, at: [1252, -459], size: [68, 8, 104], color: white}
+  - {type: wall, at: [1252, -389], size: [68, 8, 104], color: white}
+  - {type: wall, at: [1252, -320], size: [68, 8, 104], color: white}
+  - {type: wall, at: [1252, -251], size: [68, 8, 104], color: white}
+  - {type: rack, at: [980, -150], size: [120]}
+  - {type: rack, at: [980, -230], size: [120]}
+  - {type: rack, at: [980, -590], size: [120]}
+  - {type: rack, at: [1420, -590], size: [120]}
+  - {type: table, at: [1010, -480], size: [120, 70]}
+  - {type: table, at: [1110, -300], angle: 90, size: [120, 60]}
+  - {type: checkout, at: [1130, -500], color: red}
+  - {type: column, at: [1180, -160], size: [36]}
+  - {type: column, at: [1330, -560], size: [36]}
+  # Corridors: stands and planters break up the long views
+  - {type: kiosk, at: [-1350, 102], angle: 0, size: [130, 76], color: orange, text: JUICE}
+  - {type: kiosk, at: [-1000, 202], angle: 0, size: [130, 76], color: blue, text: PHONES}
+  - {type: kiosk, at: [-480, 102], angle: 0, size: [130, 76], color: red, text: COFFEE}
+  - {type: kiosk, at: [1000, 250], angle: 0, size: [130, 76], color: yellow, text: SUNNIES}
+  - {type: kiosk, at: [-1420, -760], angle: 0, size: [130, 76], color: teal, text: KEYS}
+  - {type: kiosk, at: [-820, -908], angle: 0, size: [130, 76], color: navy, text: PHONES}
+  - {type: kiosk, at: [-420, -792], angle: 0, size: [130, 76], color: red, text: DONUTS}
+  - {type: kiosk, at: [280, -908], angle: 0, size: [130, 76], color: black, text: WATCHES}
+  - {type: kiosk, at: [960, -830], angle: 0, size: [130, 76], color: green, text: TEA}
+  - {type: kiosk, at: [-2036, 820], angle: 90, size: [130, 76], color: orange, text: NUTS}
+  - {type: kiosk, at: [-94, 1000], angle: 90, size: [130, 76], color: blue, text: HATS}
+  - {type: kiosk, at: [1602, 820], angle: 90, size: [130, 76], color: red, text: COFFEE}
+  - {type: planter, at: [-1700, 102], angle: 0, size: [130, 50]}
+  - {type: planter, at: [-720, 202], angle: 0, size: [130, 50]}
+  - {type: planter, at: [-1180, -860], angle: 0, size: [130, 50]}
+  - {type: planter, at: [60, -792], angle: 0, size: [130, 50]}
+  - {type: planter, at: [620, -850], angle: 0, size: [130, 50]}
+  - {type: planter, at: [-94, -380], angle: 90, size: [130, 50]}
+  - {type: planter, at: [640, -360], angle: 90, size: [130, 50]}
+  - {type: planter, at: [-2036, 1250], angle: 90, size: [130, 50]}
+  - {type: planter, at: [-178, 560], angle: 90, size: [130, 50]}
+  - {type: planter, at: [1500, 700], angle: 90, size: [130, 50]}
+  - {type: board, at: [-1990, -30], angle: 90}
+  - {type: board, at: [1330, 200], angle: 90}
+  - {type: board, at: [1660, -640], angle: 20}
+  - {type: board, at: [-140, -650], angle: 0}
+  - {type: board, at: [690, -100], angle: 0}
+  - {type: board, at: [-1988, -1020], angle: 0}
+  - {type: board, at: [1700, -960], angle: 60}
+  # Stands across the long corridors, so nobody can see from one end to the other
+  - {type: board, at: [-1560, 170], angle: 90}
+  - {type: board, at: [-1180, 160], angle: 90}
+  - {type: board, at: [-620, 120], angle: 90}
+  - {type: kiosk, at: [-150, 150], angle: 90, size: [110, 80], color: teal, text: GIFTS}
+  - {type: board, at: [720, 230], angle: 90}
+  - {type: board, at: [1160, 130], angle: 90}
+  - {type: board, at: [1760, 300], angle: 90}
+  - {type: board, at: [-1000, -868], angle: 90}
+  - {type: board, at: [780, -900], angle: 90}
+  - {type: wall, at: [-60, -1750], size: [12, 190, 160], color: ground}
+  - {type: fountain, at: [240, 200]}
+  - {type: planter, at: [-60, 300], size: [130, 50]}
+  - {type: planter, at: [520, 90], size: [130, 50]}
+  - {type: dining, at: [-1760, 330]}
+  - {type: dining, at: [-1620, 330]}
+  - {type: dining, at: [-1690, 400]}
+  - {type: dining, at: [1340, 430]}
+  - {type: dining, at: [1500, 440]}
+  - {type: dining, at: [1360, 60]}
+  - {type: dining, at: [1560, 60]}
+  - {type: dining, at: [2700, 300]}
+  - {type: dining, at: [2760, 440]}
+  - {type: dining, at: [2600, 440]}
+  - {type: dining, at: [2790, 120]}
+  - {type: lounge, at: [2800, -330], angle: 270}
+  - {type: kiosk, at: [2560, -560], size: [150, 80], color: red, text: TICKETS}
+  - {type: planter, at: [2760, -950], angle: 90, size: [120, 50]}
+  - {type: planter, at: [1860, -1040], angle: 45, size: [120, 50]}
+  # Car park
+  - {type: bays, at: [100, -1856], size: [3300, 170]}
+  - {type: bays, at: [-600, -1244], angle: 180, size: [2090, 170]}
+  - {type: column, at: [-1450, -1550], size: [32], color: yellow}
+  - {type: column, at: [-1030, -1550], size: [32], color: yellow}
+  - {type: column, at: [-610, -1550], size: [32], color: yellow}
+  - {type: column, at: [-190, -1550], size: [32], color: yellow}
+  - {type: column, at: [230, -1550], size: [32], color: yellow}
+  - {type: column, at: [650, -1550], size: [32], color: yellow}
+  - {type: column, at: [1070, -1550], size: [32], color: yellow}
+  - {type: column, at: [1490, -1550], size: [32], color: yellow}
+  - {type: wall, at: [-560, -1420], angle: 90, size: [350, 12, 160], color: pier}
+  - {type: wall, at: [560, -1700], angle: 90, size: [310, 12, 160], color: pier}
+  - {type: wall, at: [1300, -1370], angle: 90, size: [250, 12, 60], color: pier}
+
+props:
+  # Car park
+  - {model: models/props/de_nuke/car_nuke.mdl, at: [-1440, -1760], z: 0, angle: -1, radius: 100}
+  - {model: models/props/cs_militia/van.mdl, at: [-1110, -1760], z: 0, angle: 0, radius: 120}
+  - {model: models/props/de_nuke/car_nuke_red.mdl, at: [-780, -1760], z: 0, angle: -3, radius: 100}
+  - {model: models/props/de_nuke/car_nuke_black.mdl, at: [-230, -1760], z: 0, angle: 2, radius: 100}
+  - {model: models/props/de_nuke/car_nuke.mdl, at: [100, -1760], z: 0, angle: 3, radius: 100}
+  - {model: models/props/de_nuke/car_nuke_red.mdl, at: [870, -1760], z: 0, angle: -2, radius: 100}
+  - {model: models/props/cs_militia/van.mdl, at: [1090, -1760], z: 0, angle: -3, radius: 120}
+  - {model: models/props/de_nuke/car_nuke_black.mdl, at: [1530, -1760], z: 0, angle: -3, radius: 100}
+  - {model: models/props/de_nuke/car_nuke_black.mdl, at: [-1260, -1345], z: 0, angle: 176, radius: 100}
+  - {model: models/props/de_nuke/car_nuke.mdl, at: [-930, -1345], z: 0, angle: 182, radius: 100}
+  - {model: models/props/de_nuke/car_nuke_red.mdl, at: [-380, -1345], z: 0, angle: 184, radius: 100}
+  - {model: models/props/cs_militia/van.mdl, at: [-50, -1345], z: 0, angle: 180, radius: 120}
+  # Loading dock
+  - {model: models/props/de_nuke/truck_nuke.mdl, at: [-1390, 1130], angle: 0, radius: 160}
+  - {model: models/props/cs_assault/box_stack1.mdl, at: [-1180, 1400], angle: 10, radius: 70}
+  - {model: models/props/cs_assault/box_stack2.mdl, at: [-1200, 1620], angle: 90, radius: 70}
+  - {model: models/props/cs_assault/forklift.mdl, at: [-1190, 1210], angle: 30, radius: 70}
+  # Around the malls
+  - {model: models/props/cs_office/vending_machine.mdl, at: [-1530, 1405], angle: 90, radius: 26}
+  - {model: models/props/cs_assault/ticketmachine.mdl, at: [2425, -300], angle: 0, radius: 24}
+  - {model: models/props/cs_office/vending_machine.mdl, at: [-1850, -1365], angle: 90, radius: 26}
+
+bomb_sites:
+  - {name: A, at: [400, 1400], size: [300, 300]}
+  - {name: B, at: [2316, -1326], size: [270, 270], angle: 45}
+
+spawns:                     # "size" is the buy zone
+  t:  {at: [-1988, -530], rows: 6, cols: 3, spacing: 72, facing: 90, size: [224, 500]}   # in front of Big W
+  ct: {at: [2080, 290], rows: 3, cols: 6, spacing: 72, facing: 180, size: [560, 220]}   # urban diner

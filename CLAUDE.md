@@ -1,0 +1,106 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Status
+
+Stage 1 of `PLAN.md` is built: `de_testarena` compiles, loads in the real engine, and bots fight and plant on it (checked 2026-12-29 on a dedicated server). Ken confirmed textures, lighting, buying and defusing in the game client. Stage 2's first real place, `de_wyndhampark`, was played and liked by Ken as a flat first version; Ken then played the version with hills and the bridge and asked for the third: no invisible barriers, thickets, a usable south path and multi-level play forts. Then came `cs_wyndhampark` (hostage rescue, three new playgrounds at the east end), which Ken played with bots: CTs won far too often, by killing all the Ts. The current version is a bomb map again, `de_wyndhampark`, with new sites and spawns. **Its balance is an open question** Ken wants to explore together later, so treat the current game mode, sites and spawns as provisional. The hostage version is kept in `config/wyndham_park_hostage.yaml`. The second real place is indoors: `de_pacificwerribee`, a shopping centre, built 2026-12-30. Ken played it and called it balanced, with great gameplay.
+
+`README.md` is Ken's original prompt plus ChatGPT's plan, which `PLAN.md` supersedes. Don't follow it where they differ.
+
+## Commands
+
+Run from the repo root. `Rscript` is not on PATH.
+
+```bash
+R="/c/Program Files/R/R-4.5.2/bin/Rscript.exe"
+"$R" build.R                    # generate, check, compile, install (config/test_arena.yaml)
+"$R" build.R config/x.yaml --final --no-install   # other config, full lighting, don't install
+"$R" build.R config/wyndham_park.yaml   # the park; --final takes about 5-6 minutes (lighting)
+"$R" -e 'testthat::test_file("tests/test-map.R")'
+"$R" -e 'testthat::test_file("tests/test-park.R")'    # run the test files in parallel
+"$R" -e 'testthat::test_file("tests/test-hostage.R")'
+"$R" -e 'testthat::test_file("tests/test-mall.R")'
+"$R" -e 'testthat::test_file("tests/test-map.R", desc = "every face points outwards")'  # one test
+python playtest.py              # 4 parallel 45 s bot matches; exits non-zero if bots never fight
+```
+
+## Project constraints
+
+- Generates Counter-Strike: Source maps of real places from R. Everything must be free.
+- Ken directs and playtests, and doesn't intend to learn mapping tools. Don't hand over Hammer or QGIS steps; take plain-language or marked-up-image feedback and make the edits in data or config.
+- Use real building footprints and streets, not "fictionalised" geometry. In Stage 3, gameplay beats realism except at recognisable landmarks.
+- Stock CS:S textures and props only.
+
+## Designing a new place
+
+What worked on the first two maps, according to Ken. This is a way of working, not a template: **each map should look and play differently**, so let the place suggest its layout, and don't carry over features, numbers or routes because an earlier map had them.
+
+- **Ken's direction comes first.** Follow what they draw and say closely, including which real things go where. Their rules for one map (size, what can be entered) belong to that map only.
+- **Find what makes the place recognisable, then look for a source that captures it.** For the park it was the shape of the ground: adding surveyed heights transformed it. For the shopping centre it was the corridor plan and the real store names and positions. Somewhere else it may be a skyline, a street pattern, a material or a single landmark. Look for free outside data before inventing.
+- **Keep the real skeleton and invent in the gaps.** Main routes and landmarks stay true. Creative licence goes where the source is silent: interiors, the backs of buildings, blank blocks, links between places.
+- **Invent things that belong there.** Additions went down well when they suited the place and also changed how it plays (a stockroom door, a bridge between shops, play forts with crawl spaces). Ask what this place would plausibly have, instead of reusing those.
+- **Offer choices of movement.** Ken enjoys extra ways through, unexpected entrances and exits, and changes of level. How many, and of what kind, should vary: a tight map or one with a single contested route can be just as good.
+- **Measure balance, then trust play.** Run times and long views catch obvious problems, but there is no target figure to copy. Uneven is fine if it is deliberate; tell Ken when it is.
+- **Say what was invented**, so Ken can keep, change or drop it.
+
+Before starting a map, ask: what would someone who knows this place notice first? What can happen here that couldn't on the earlier maps?
+
+## Architecture
+
+`config/*.yaml` (layout in Source units) -> `R/layout.R` (footprints, layout checks, VMF text, using primitives in `R/vmf.R`) -> `R/compile.R` (stock-asset check, `vbsp`/`vvis`/`vrad`, install) with `R/preview.R` drawing a top-down PNG. Everything generated goes in `output/` (not in Git), including a log per compiler.
+
+A config with a `geo:` section is a real place. `read_layout()` hands it to `R/park.R`, which uses `R/geo.R` (download, layers, geometry) and returns the same structure as an arena config, plus `surfaces`, `width`/`depth` and `margin`. Before compiling, `R/routes.R` checks walking routes, run times and long views, and `R/climb.R` simulates stepping, crouching and climbing to confirm every playground `goal` can be reached.
+
+A config with an `areas:` section is an indoor floor plan, read by `R/mall.R`: walkable areas are cut out of one solid building (where two overlap, the first listed wins), and shopfronts fill the free walls of `mall` areas automatically. Fittings (shelves, checkouts, kiosks, signs, the Myer upper floor) are drawn in `R/mall_fittings.R` and placed by `fittings:`.
+
+- Ken's rules for the shopping centre: 150 x 100 m, keep all main corridors, small shops are fronts nobody can enter, big stores (Big W, Coles, Kmart, Myer, Rebel, Salon, Uniqlo) can be entered.
+- `bridge` fitting = skybridge: it needs a passage area at each end, whose lower part it fills in. `mezzanine` takes `style: mirror` to put the escalator at the other end.
+- Fittings hang on walls with angle 0 facing south, 90 east, 180 north, 270 west.
+- Shop corners are rounded to whole units, so on slanted walls a shop's `opening` reaches 3 units into the mall. Without that, a sliver of wall hides the whole front (`test-mall.R` checks).
+- Indoor lighting is far more sensitive than outdoors: brightness is set per kind of area, with `bright` on an area to override. `cs_office` was the reference.
+- `data/raw/` is the untouched OpenStreetMap reply. `data/*.gpkg` is built from it once and never overwritten, so hand edits survive; delete it to rebuild.
+- In park configs, `at` is in real park metres (screenshot up = +y) and is scaled; sizes are in Source units and are not.
+- Compass on the park map: +y is east (bridge, bomb site B), -y west (CT spawn), -x north (high path, bomb site A), +x south (T spawn). Ken uses real compass directions.
+- Hills come from a surveyed height grid (`data/raw/*_heights.tif`). `cfg$ground(xy)` gives ground height in units; everything placed on the map must use it. Every ground triangle is its own sloped brush (`ground_piece()`).
+- Changing `radius_m` needs `data/raw/*` and the `.gpkg` deleted so they are fetched again.
+- Play structures are drawn in `R/playground.R` with `kit()` in local units; `config` only places them (`playground:`). Give every new level or crawl space a `k$goal()` so `climb_report()` checks it. They stand on level pads (`play_pads`) cut into the hill.
+- Park buildings (toilets, maintenance) are drawn in `R/buildings.R` with the same kit and placed by `park_buildings:`. The kit also has `k$prop()`, `k$decal()` and `k$light()`. Give every room two ways out.
+- The shopping centre's tightest engine limit is vertexes (89% of 65,536), then leaffaces (60%). Adding much more shelf stock or lettering could hit it.
+- `cfg$ground()` is the survey; `cfg$surface()` is the ground as built (flat triangles). On steep banks they differ by up to a metre, so anything standing on the finished ground (props, stairs, rails) must use `surface`, or it floats.
+- `steps`, `rails`, `hedges`, `gum_trees`, `check_spots` and `bridge: hole` hold Ken's marked-up requests. To read a marked-up plan, align it with `output/<map>.png` and compare pixels rather than judging by eye. Hedge planting stops short of its outline; use `also_at` to add mounds that close gaps at a fence or path.
+- Ken doesn't want invisible barriers. Limit play with things you can see: edge fence, thickets (`thicket:`, solid leafy mounds), concrete wall at the bridge end. `tests/test-park.R` fails on `toolsplayerclip`.
+- The path along the south edge is a deliberate covered route for the Ts; keep it clear.
+- `cs_` maps have `hostages:` and `rescue:` instead of `bomb_sites:`; the game picks its rules from those entities, and the name prefix must match. Hostages are also climb-check goals. `route_report()` adds a `rescue` row (the walk back).
+- A raised bomb site comes with its structure: `k$site()` in the kit makes the plant zone, and `trim_under()` clears hedge mounds beneath it. Site B is the `hedge_top` design. `k$jump()` marks blocks that must be jumped onto (up to 40), so `climb_report()` allows for it.
+- `fence: extensions`, `bridge: rail_gap` and `signs` hold other marked-up requests.
+- `extra_playgrounds`, `extra_tracks` and `remove_paths` hold Ken's drawn changes to the real layout, in park metres. A pad's `level_at` borrows the height of another spot; use it (and `blend`) when a terrace on a slope makes the ground too steep.
+- Ground is one jigsaw with shared corners (`jigsaw()`). Don't stack thin ground layers: the covered ground goes black and leaves dark lines along edges. `merge_corners()` removes needle-thin slivers, which make `vbsp` fail with "bounds out of range" / "HashVec".
+- Never use `on`/`off`/`yes`/`no` as YAML keys; they parse as booleans. Use `enabled`. `check_keys()` rejects unknown settings.
+- Trees: only the `de_inferno` ones are green and leafy. HL2 `props_foliage` trees are nearly bare and `cs_militia` ones are orange.
+- Changes to shared code must leave the `de_testarena` VMF unchanged unless intended.
+- Map changes belong in the YAML, not in R code.
+- Map building is R; the bot playtest is Python (standard library only). This split is deliberate: `srcds` quits unless it has a console, which `processx` can't provide but `CREATE_NO_WINDOW` in Python does.
+- `{targets}` is deliberately deferred until builds get slow.
+
+## Game and engine behaviour
+
+- CS:S path is in `css_dir()` and `playtest.py`; override both with the `CSS_DIR` environment variable.
+- The compilers can exit 0 on a bad map, so `log_problems()` scans their logs. Extend that pattern when a new failure slips through.
+- Bot navigation (`.nav`) describes one layout. `install_map()` deletes it when the BSP changes; `playtest.py` regenerates it.
+- `playtest.py` needs `srcds_win64.exe`, which a Steam update removed on 2026-12-29. Until it is restored (e.g. the free CS:S dedicated server), bot matches must be run in the game by Ken.
+- Generating navigation resets `bot_quota` to 0, and empty servers hibernate, so bot settings are sent over RCON after startup.
+- `logaddress_add` (UDP logs) received nothing here; the playtest uses a temporary per-server log folder in `cstrike/` and removes it.
+- Stock vehicle bodies are hollow and need a separate glass model; `vehicle_glass` in `R/layout.R` adds it. Add an entry when using a new vehicle.
+
+## VMF geometry rules
+
+- Scale: 1 unit = 1 inch (39.37 units per metre).
+- Brushes must be convex, so split concave footprints. Snap vertices to integers.
+- Each brush side's `plane` is three points in clockwise order viewed from outside the solid.
+- Buildings can all be extruded prisms: with a counter-clockwise footprint, the top uses points 3,2,1, the bottom 1,2,3, and each wall edge i→j uses (i,bottom) (i,top) (j,top). This compiled correctly for boxes and a rotated hexagon.
+- Solid world brushes must fully seal the map (`TOOLS/TOOLSSKYBOX` for walls and ceiling outdoors). Treat any leak reported by `vbsp` as a build failure.
+- Compiling cleanly doesn't prove a map works; run `playtest.py` too.
+- `vbsp` silently deleted the visible top of about 2% of jigsaw ground pieces (they look like pits). Maps with `surfaces` are compiled with `-nocsg -notjunc`, and `missing_ground()` reads the BSP and fails the build if any top is missing. Without CSG, faces overlapping in one plane flicker, so offset them by half a unit.
+- Compiler planes are the tightest limit on the park (about 90% of 65,536). Adding many more ground pieces or play parts could hit it.
+- Only buildings are world brushes. Screens and crates are `func_detail`, so they don't block visibility calculations.
