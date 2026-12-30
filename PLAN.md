@@ -141,7 +141,7 @@ school, campus or shopping strip usually beats a suburb of detached houses.
 - **Patchy data.** OpenStreetMap often lacks building heights and fences. We
   fill gaps with sensible defaults, then correct them from your photos.
 - **Attribution.** If you share the map, credit OpenStreetMap contributors.
-- **Privacy.** If it's near home, leave out private interiors and house numbers
+- **Privacy.** Leave out private interiors and house numbers
   in any public version.
 
 ### Progress: Wyndham Park (`de_wyndhampark`)

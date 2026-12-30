@@ -10,7 +10,7 @@ Okay, I want to create a custom CounterStrike Source map using actual geospatial
 Now, i’m going to give you some high level parameters, and I’d like you to give me a high level plan for the fastest route to playability.
 
 - I only have CS source installed currently -- no dev or custom map tools of any kind. 
-- i want to choose some actual area near where I live
+- i want to choose some actual area
 - i want the ability to slighty change or edit the chosen area in the following ways, in order to fit CS map creation specs: (A) reduce the scale of particular areas (B) create a simple link between to different areas without including everything in between, (C) give some floor plans for buildings (D) easily add or get rid of fences and boundaries
 - i want the whole dev process to be free. 
 
