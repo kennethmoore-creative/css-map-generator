@@ -237,4 +237,4 @@ Once we've achieved that, we have the foundation for almost everything else you'
 
 # Map data credit
 
-`de_wyndhampark` is built from map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License (ODbL). Ground heights are from the [5 m LiDAR elevation model](https://www.ga.gov.au/scientific-topics/national-location-information/digital-elevation-data) © Commonwealth of Australia (Geoscience Australia), licensed under CC BY 4.0, and have been rescaled. Keep these credits with the map if you share it.
+`de_wyndhampark`, `de_wyndhamharbour` and `cs_tanjungmas` are built from map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License (ODbL). Ground heights in `de_wyndhampark` are from the [5 m LiDAR elevation model](https://www.ga.gov.au/scientific-topics/national-location-information/digital-elevation-data) © Commonwealth of Australia (Geoscience Australia), licensed under CC BY 4.0, and have been rescaled. Keep these credits with the map if you share it.

@@ -1,7 +1,8 @@
 # Top-down picture of a layout, for reviewing changes without the game.
 draw_preview <- function(cfg, path) {
-  hx <- cfg$width / 2 + cfg$margin
-  hy <- cfg$depth / 2 + cfg$margin
+  edge <- if (is.null(cfg$water_brush)) cfg$margin else 60 # don't show open sea
+  hx <- cfg$width / 2 + edge
+  hy <- cfg$depth / 2 + edge
   h <- max(hx, hy)
   tall <- if (hx > hy) round(1900 * hy / hx) + 60 else 1200 # wide maps get a wide picture
   ragg::agg_png(path, if (hx > hy) 1900 else max(700, round(1200 * hx / h)), tall, res = 130)
@@ -9,9 +10,10 @@ draw_preview <- function(cfg, path) {
   op <- graphics::par(mar = c(1, 1, 3, 1))
   graphics::plot(NA, xlim = c(-hx, hx), ylim = c(-hy, hy), asp = 1, axes = FALSE, xlab = "", ylab = "",
                  main = sprintf("%s  (%.0f x %.0f m)", cfg$name, cfg$width * 0.0254, cfg$depth * 0.0254))
-  graphics::rect(-hx, -hy, hx, hy, col = if (cfg$margin > 0) "#8b7d63" else "#e8e8e4", border = "#444444", lwd = 4)
+  graphics::rect(-hx, -hy, hx, hy, col = if (!is.null(cfg$water_brush)) "#5f8fa6" else if (cfg$margin > 0) "#8b7d63" else "#e8e8e4", border = "#444444", lwd = 4)
   ground <- c(ground = "#8b7d63", lawn = "#7fa65a", mulch = "#a07a5a", track = "#cdbb98",
-              path = "#dedbd2", play = "#3f6d8c", site = "#b9b9b9")
+              path = "#dedbd2", play = "#3f6d8c", site = "#b9b9b9",
+              road = "#8d9094", sand = "#e6d3a1", grass = "#8fae6c", field = "#a88f6d", paving = "#d9d5cb", green = "#5f9a4e")
   for (s in cfg$surfaces) for (xy in s$pieces) {
     graphics::polygon(xy, col = ground[[s$kind]], border = ground[[s$kind]], lwd = 0.5)
   }
@@ -25,10 +27,15 @@ draw_preview <- function(cfg, path) {
     if (is.null(s$parts)) zone(s$rect, "#d0404055")
   }
   if (!is.null(cfg$rescue)) zone(cfg$rescue$rect, "#d0404077")
-  fill <- c(building = "#8a8a86", screen = "#5a4a3a", crate = "#b08850", obstacle = "#77706a", ramp = "#c4663f", bridge = "#7b4b2e", edge = "#6b5a45", play = "#b98a4e", ladder = "#ffffff", thicket = "#2e5a27", lining = "#6b6b68")
+  for (i in seq_len(NROW(cfg$under_plan))) { # tunnels
+    r <- cfg$under_plan[i, ]
+    graphics::rect(r[1], r[2], r[3], r[4], border = "#7a1fa2", col = "#7a1fa226", lty = 2, lwd = 2)
+  }
+  fill <- c(pane = "#9fd3e6", building = "#8a8a86", screen = "#5a4a3a", crate = "#b08850", obstacle = "#77706a", ramp = "#c4663f", bridge = "#7b4b2e", edge = "#6b5a45", play = "#b98a4e", ladder = "#ffffff", shore = "#9a958c", thicket = "#2e5a27", lining = "#6b6b68")
   for (b in cfg$blocks) {
     # On floor plans, leave out what hangs overhead and what is behind shop windows
     if (!is.null(cfg$floors) && (b$kind %in% c("ceiling", "lamp") || b$z0 >= 90 || b$name == "shop")) next
+    if (!is.null(cfg$sheet) && (b$high <= 4 || b$low >= 72)) next # cut through at ground level, to show the rooms
     leafy <- !is.null(b$side) && identical(b$side, cfg$materials$leaves)
     graphics::polygon(b$xy, col = fill[[if (leafy) "thicket" else b$kind]], border = "#333333")
     if (b$kind == "building") graphics::text(mean(b$xy[, 1]), mean(b$xy[, 2]), b$name, cex = 0.7, col = "white")

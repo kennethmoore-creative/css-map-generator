@@ -113,7 +113,7 @@ draw_shopfront <- function(k, s) {
 }
 
 draw_fitting <- function(k, f) {
-  set.seed(if (is.null(f$seed)) round(sum(abs(unlist(f$at)) * c(3, 7))) else f$seed,
+  set.seed(if (is.null(f$seed)) round(sum(abs(unlist(f$at)[1:2]) * c(3, 7))) else f$seed,
            kind = "Mersenne-Twister", normal.kind = "Inversion", sample.kind = "Rejection")
   draw <- switch(f$type, sign = fit_sign, gondola = fit_gondola, checkout = fit_checkout, fridges = fit_fridges, produce = fit_produce,
                  rack = fit_rack, table = fit_table, counter = fit_counter, kiosk = fit_kiosk, planter = fit_planter, board = fit_board,

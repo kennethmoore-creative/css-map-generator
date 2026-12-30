@@ -4,7 +4,9 @@
 
 # A small drawing kit. centre = map position, base = ground height there.
 # Everything at local height 0 or below runs down through the ground.
-kit <- function(name, centre, base, angle, m) {
+# hang = TRUE lets things float: nothing is carried down to the bottom of the map.
+# root = how far down that is (just under the surface where there are tunnels).
+kit <- function(name, centre, base, angle, m, hang = FALSE, root = 0) {
   a <- angle * pi / 180
   spin <- function(p) round(cbind(centre[1] + p[, 1] * cos(a) - p[, 2] * sin(a),
                                   centre[2] + p[, 1] * sin(a) + p[, 2] * cos(a)), 2)
@@ -19,13 +21,28 @@ kit <- function(name, centre, base, angle, m) {
   k$beam <- m$beam
   k$plank <- m$plank
   push <- function(...) parts[[length(parts) + 1]] <<- list(name = name, ...)
-  lift <- function(z) if (z <= 0) 0 else base + z
-  k$box <- function(x0, y0, x1, y1, z0, z1, mat = m$plank, top = mat, fit = FALSE) {
-    push(kind = "play", xy = spin(rect_xy(c(x0, y0, x1, y1))), z0 = lift(z0), z1 = base + z1, side = mat, top = top, fit = fit)
+  lift <- function(z) if (z <= 0 && !hang) root else base + z
+  k$box <- function(x0, y0, x1, y1, z0, z1, mat = m$plank, top = mat, fit = FALSE, jump = FALSE) {
+    push(kind = "play", xy = spin(rect_xy(c(x0, y0, x1, y1))), z0 = lift(z0), z1 = base + z1, side = mat, top = top, fit = fit, jump = jump)
+  }
+  # The body of a building: also hides what is behind it from the game's drawing
+  k$mass <- function(x0, y0, x1, y1, z0, z1, mat, top = mat, tile = NULL, jump = FALSE) { # tile = units per texture pixel, across and down
+    push(kind = "building", xy = round(spin(rect_xy(c(x0, y0, x1, y1)))), z0 = lift(z0), z1 = base + z1, side = mat, top = top, tile = tile, jump = jump)
+  }
+  # Window glass that breaks when shot
+  k$pane <- function(x0, y0, x1, y1, z0, z1) {
+    push(kind = "pane", xy = spin(rect_xy(c(x0, y0, x1, y1))), z0 = base + z0, z1 = base + z1, side = m$glass, top = m$glass)
+  }
+  # A walkway over water, level or (with zb) sloping along x from z1 to zb
+  k$deck <- function(x0, y0, x1, y1, thick, z1, mat, zb = z1) {
+    xy <- spin(rect_xy(c(x0, y0, x1, y1)))
+    if (zb == z1) push(kind = "play", xy = xy, z0 = base + z1 - thick, z1 = base + z1, side = mat, top = mat, deck = TRUE)
+    else push(kind = "play", shape = "slope", xy = xy, tops = base + c(z1, zb, zb, z1), bottoms = base + c(z1, zb, zb, z1) - thick,
+              z0 = base + min(z1, zb) - thick, z1 = base + max(z1, zb), side = mat, top = mat, deck = TRUE)
   }
   # A block that players must jump onto (up to 40 above where they stand)
   k$jump <- function(x0, y0, x1, y1, z1, mat, top = mat) {
-    push(kind = "play", xy = spin(rect_xy(c(x0, y0, x1, y1))), z0 = 0, z1 = base + z1, side = mat, top = top, jump = TRUE)
+    push(kind = "play", xy = spin(rect_xy(c(x0, y0, x1, y1))), z0 = root, z1 = base + z1, side = mat, top = top, jump = TRUE)
   }
   k$panel <- function(p, z0, z1, mat = m$plank) { # any four-cornered upright solid
     push(kind = "play", xy = spin(p), z0 = lift(z0), z1 = base + z1, side = mat, top = mat)

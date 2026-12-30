@@ -23,7 +23,7 @@ missing_assets <- function(vmf, stock = stock_assets()) {
     hits <- regmatches(vmf, gregexpr(sprintf('"%s" "[^"]+"', key), vmf))[[1]]
     unique(tolower(sub('.*" "([^"]+)"$', "\\1", hits)))
   }
-  textures <- c(grab("material"), if (grepl('"texture" "', vmf, fixed = TRUE)) grab("texture"))
+  textures <- c(grep("^[0-9]+$", grab("material"), value = TRUE, invert = TRUE), if (grepl('"texture" "', vmf, fixed = TRUE)) grab("texture"))
   need <- c(paste0("materials/", textures, ".vmt"), grab("model"),
             paste0("materials/skybox/", grab("skyname"), "up.vmt"))
   setdiff(need, stock)
@@ -99,7 +99,15 @@ missing_ground <- function(bsp, cfg) {
     side <- matrix(side, length(i))
     seen[i] <- rowSums(side < -1) == 0 | rowSums(side > 1) == 0
   }
-  mid[!seen, , drop = FALSE]
+  # Ground wholly under a building is rightly removed
+  shape <- function(xy) sf::st_polygon(list(rbind(xy, xy[1, ])))
+  houses <- lapply(Filter(function(b) b$kind == "building" && isTRUE(b$low <= 0), cfg$blocks), function(b) shape(b$xy))
+  lost <- which(!seen)
+  if (length(lost) && length(houses)) {
+    cover <- sf::st_buffer(sf::st_union(sf::st_buffer(sf::st_sfc(houses), 1)), 1)
+    lost <- lost[lengths(sf::st_covered_by(sf::st_sfc(lapply(pieces[lost], shape)), cover)) == 0]
+  }
+  mid[lost, , drop = FALSE]
 }
 
 install_map <- function(bsp) {

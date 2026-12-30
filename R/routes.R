@@ -15,18 +15,24 @@ route_report <- function(cfg, step = 16) {
     }
     ok
   }
+  if (!is.null(cfg$walkable)) blocked <- !cfg$walkable(xy) # the sea
+  for (w in seq_len(NROW(cfg$wells))) { # ways down to the tunnels
+    r <- cfg$wells[w, ]
+    blocked[xy[, 1] > r[1] - 16 & xy[, 1] < r[3] + 16 & xy[, 2] > r[2] - 16 & xy[, 2] < r[4] + 16] <- TRUE
+  }
+  open <- !blocked # where someone could stand to look; trees and furniture don't matter
   tall <- rep(FALSE, nrow(xy)) # also blocks a standing player's view
   every <- xy
   for (b in cfg$blocks) {
     low <- if (is.null(b$low)) b$z0 else b$low # height above the local ground
     high <- if (is.null(b$high)) b$z1 else b$high
-    if (b$kind == "edge" || low >= 72 || high <= 18) next # walk under it or step onto it
+    if (b$kind %in% c("edge", "shore") || isTRUE(b$deck) || low >= 72 || high <= 18) next # walk under it or step onto it
     near <- which(every[, 1] > min(b$xy[, 1]) - 40 & every[, 1] < max(b$xy[, 1]) + 40 &
                     every[, 2] > min(b$xy[, 2]) - 40 & every[, 2] < max(b$xy[, 2]) + 40)
     if (!length(near)) next
     xy <- every[near, , drop = FALSE] # only the cells around this solid
     blocked[near] <- blocked[near] | within(b$xy, 16)
-    if (low <= 48 && high >= 64) tall[near] <- tall[near] | within(b$xy, 0)
+    if (low <= 48 && high >= 64 && b$kind != "pane") tall[near] <- tall[near] | within(b$xy, 0)
   }
   xy <- every
   for (p in cfg$props) {
@@ -65,7 +71,7 @@ route_report <- function(cfg, step = 16) {
   }
 
   # Longest straight view, sampling open spots every 128 units (trees ignored)
-  see <- which(!tall & col %% 8 == 0 & row %% 8 == 0)
+  see <- which(!tall & open & col %% 8 == 0 & row %% 8 == 0)
   best <- 0
   ends <- NULL
   for (i in see) {
