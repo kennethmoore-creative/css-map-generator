@@ -63,6 +63,8 @@ materials:
   pool: tile/tilefloor019a
   black: halflife/black
   navy: de_chateau/cnstrcttarpb
+  rug: props/carpetfloor001a
+  mat: carpet/offflrb
   tunnel_wall: concrete/concretewall044a
   tunnel_floor: concrete/concretefloor008a
   ramp: concrete/concretefloor024a
@@ -171,8 +173,7 @@ fittings:
   # --- Behind the mall wall: the service route above ground
   - {type: garden_wall, from: [-1500, -60], to: [-1290, -60]}
   - {type: garden_wall, from: [-1200, -60], to: [745, -60]}
-  - {type: garden_wall, from: [745, -60], to: [745, 50]}
-  - {type: garden_wall, from: [745, 170], to: [745, 770]}
+  - {type: garden_wall, from: [745, -60], to: [745, 770]}   # one gate only, to the north: the yard stairs are too close for another
   - {type: garden_wall, from: [745, 880], to: [745, 1600]}
   - {type: block, name: mall, at: [-720, 665], size: [800, 670, 420], color: grey}
   - {type: flats, name: prime tower, at: [530, 530], size: [400, 460, 1500], style: nest} # sniper's window, third floor east

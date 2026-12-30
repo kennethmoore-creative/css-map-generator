@@ -11,7 +11,7 @@ read_coast <- function(cfg) {
   check_keys(cfg$railings, c("points", "frame"))
   check_keys(cfg$house_rows, c("from", "to", "count", "width", "depth", "skip", "seed", "open", "tiled"))
   check_keys(cfg$fittings, c("name", "type", "at", "from", "to", "angle", "frame", "size", "text", "color", "style", "seed", "enabled",
-                             "doors", "windows", "boats", "upper", "height", "bars", "ladders", "up"))
+                             "doors", "windows", "boats", "upper", "height", "bars", "ladders", "up", "cover"))
   check_keys(cfg$props, c("model", "at", "z", "angle", "radius", "solid", "frame", "enabled", "on"))
   check_keys(cfg$tree_lines, c("from", "to", "every", "model", "z", "radius", "frame"))
   m <- cfg$materials
@@ -159,8 +159,8 @@ read_coast <- function(cfg) {
       at <- place(unlist(f$at)[1:2], f$frame)[1, ]
       angle <- turn(f)
     }
-    # up = stands this far above the ground, on a raised terrace
-    k <- kit(f$name, at, (if (afloat) water else if (is.null(f$from)) cfg$ground(at) else level) + or(f$up, 0), angle, m, hang = afloat || f$type %in% c("gangway", "ramp", "columns", "plant"), root = root)
+    # up = stands this far above the ground, on a raised terrace. [[ ]] because f$up would also match "upper"
+    k <- kit(f$name, at, (if (afloat) water else if (is.null(f$from)) cfg$ground(at) else level) + or(f[["up"]], 0), angle, m, hang = afloat || f$type %in% c("gangway", "ramp", "columns", "plant"), root = root)
     f$drop <- level - water
     f$z <- 400
     draw_coast(k, f)

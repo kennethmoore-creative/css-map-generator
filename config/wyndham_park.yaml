@@ -62,6 +62,7 @@ play_pads:                  # level terraces with the blue play surface
   - {at: [-8, 9], radius: 190, sides: 7, angle: 0}
   - {at: [27, -42], radius: 260, sides: 6, angle: 15}
   - {at: [-17, -78], radius: 125, blend: 130, paint: false} # shed
+  - {at: [-4.5, -34.5], radius: 95, blend: 110, paint: false, level_at: [-7, -34.5]} # bomb site A
   # East end
   - {at: [-9.5, 177], radius: 235, sides: 8, angle: 10, blend: 270, level_at: [-5, 177]}
   - {at: [13, 160.5], radius: 118, sides: 8, angle: 22.5}
@@ -131,6 +132,9 @@ extra_lawn:                 # grass visible in the photo but not in OpenStreetMa
 obstacles:                  # add "enabled: false" to remove one
   - {name: picnic_shelter, type: shelter, at: [-17, 9], size: [224, 144], height: 112, angle: 0}
   - {name: wedge_1, type: ramp, at: [2, 11], size: [96, 120], height: 48, angle: 40}
+  # Site A: low climbing walls to plant and defend behind
+  - {name: site_wall_1, type: box, at: [2.6, -32], size: [16, 120], height: 50, angle: 0}
+  - {name: site_wall_2, type: box, at: [-13, -36], size: [120, 16], height: 50, angle: 20}
   - {name: gym_wall_2, type: box, at: [33, -47], size: [16, 130], height: 52, angle: -10}
 
 bridge:                     # runs north-south across the east end
@@ -171,14 +175,16 @@ gum_trees:                  # Ken's green circles; the nearest stock look-alike
        [-31.3, 97.8], [37.5, 97.2], [-30.9, 82.5]]
 
 bomb_sites:                 # site B is the "hedge_top" in the playground list
-  - {name: A, at: [-31.8, 71.3], size: [270, 270]} # beside the maintenance building
+  - {name: A, at: [-4.5, -34.5], size: [300, 280]} # west playground, between the two forts
 
 signs:                      # painted on a wall; z is above the ground
-  - {texture: "cstrike/{sitea", at: [-31.9, 63.35], z: 84}
+  - {texture: "cstrike/{sitea", at: [-9, -23.44], z: 27}   # castle's south skirt
+  - {texture: "cstrike/{sitea", at: [-6, -45.65], z: 27}   # warren's north skirt
 
 spawns:                     # "size" is the buy zone
-  t:  {at: [64, 27.5], rows: 4, cols: 4, spacing: 72, facing: 120, size: [540, 460]}   # south verge
-  ct: {at: [-36, -115], rows: 4, cols: 4, spacing: 72, facing: 90, size: [540, 460]}   # north-west corner
+  t:  {at: [71, 28], rows: 4, cols: 4, spacing: 72, facing: 120, size: [540, 460]}   # south verge
+  # On the slope between the high path and the oval, midway between the sites
+  ct: {at: [-21.6, 57], rows: 8, cols: 2, spacing: 68, facing: 0, size: [420, 640]}
 
 fence:
   enabled: true
@@ -233,6 +239,19 @@ hedges:                     # same shrubs, taller
     spacing: 130
     height: 130
 
+  # Balance: a leafy bank below the CT start, so the teams can't see each other from their starts
+  - area: [[-13, 46], [-13, 69], [-12, 69], [-12, 46]]
+    also_at: [[-12.5, 44.5], [-12.3, 48.7], [-12.6, 52.9], [-12.3, 57.1], [-12.6, 61.3], [-12.3, 65.5], [-12.5, 69.7]]
+    seed: 31
+    spacing: 120
+    height: 185
+  # Balance: cover for the Ts between the south path and the bridge
+  - area: [[38, 113], [38, 114], [39, 114], [39, 113]]
+    also_at: [[38, 113.5], [41.2, 92.5], [44, 86.3]]
+    seed: 32
+    spacing: 130
+    height: 100
+
 trees:
   seed: 1
   inside: 125
@@ -252,8 +271,11 @@ props:
   # Cover on the open lawn
   - {model: models/props_wasteland/rockgranite04a.mdl, at: [13.7, 40.7], z: 70, angle: 30, radius: 170}
   - {model: models/props_wasteland/rockgranite01a.mdl, at: [2, 56], z: 36, angle: 110, radius: 90}
-  - {model: models/props_wasteland/rockgranite01b.mdl, at: [-16.2, 57], z: 46, angle: 60, radius: 90}
+  - {model: models/props_wasteland/rockgranite01b.mdl, at: [-15.5, 37], z: 46, angle: 60, radius: 90}
   - {model: models/props/cs_militia/van.mdl, at: [46, 70], angle: 5, radius: 120}
+  # Balance: cover on the way up from the oval to site A
+  - {model: models/props_wasteland/rockgranite01b.mdl, at: [19, -4], z: 46, angle: 200, radius: 90}
+  - {model: models/props_wasteland/rockgranite01a.mdl, at: [4, -13], z: 36, angle: 75, radius: 90}
   # Playground and gym boulders
   - {model: models/props_wasteland/rockgranite01a.mdl, at: [11, -28], z: 36, angle: 20, radius: 90}
   - {model: models/props_wasteland/rockgranite02a.mdl, at: [-20, -8], z: 20, angle: 70, radius: 45}

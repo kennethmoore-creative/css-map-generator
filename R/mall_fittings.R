@@ -274,14 +274,22 @@ fit_bays <- function(k, f) {
 }
 
 # Upper floor along a wall with a wide escalator at the left end, or at the right
-# end with style "mirror". size = length, depth, height
+# end with style "mirror", or none with "flat". size = length, depth, height.
+# open = from, to: a stretch without railing, where another upper floor joins on.
 fit_mezzanine <- function(k, f) {
   m <- k$m; len <- f$size[[1]]; d <- f$size[[2]]; h <- f$size[[3]]
   s <- if (identical(f$style, "mirror")) -1 else 1
+  edge <- m[[if (is.null(f$color)) "white" else f$color]]
   box <- function(x0, y0, x1, y1, ...) k$box(min(s * x0, s * x1), y0, max(s * x0, s * x1), y1, ...)
   box(0, 0, len, d, h - 10, h, m$white, m$carpet)
   for (x in c(12, len / 2, len - 12)) box(x - 8, d - 20, x + 8, d - 4, 0, h - 10, m$white)
-  box(0, d - 4, len, d, h, h + 34, m$glass); box(0, d - 5, len, d + 1, h + 34, h + 38, m$frame)
+  gap <- if (is.null(f$open)) c(len, len) else unlist(f$open)
+  for (r in list(c(0, gap[1]), c(gap[2], len))) if (diff(r) > 0) {
+    box(r[1], d, r[2], d + 1, h - 12, h + 2, edge)
+    box(r[1], d - 4, r[2], d, h, h + 34, m$glass); box(r[1], d - 5, r[2], d + 1, h + 34, h + 38, m$frame)
+  }
+  k$goal("upper floor", s * (len - 60), d / 2, h)
+  if (identical(f$style, "flat")) return(invisible())
   box(0, 0, 4, 10, h, h + 34, m$frame)
   n <- ceiling(h / 8)
   run <- 13
@@ -290,16 +298,23 @@ fit_mezzanine <- function(k, f) {
     k$slope(c(s * (-run * (n - 1) - 6), y + 3), c(s * 2, y + 3), 6, 42, h + 38, 6, m$black)
     k$slope(c(s * (-run * (n - 1) - 6), y + 3), c(s * 2, y + 3), 3, 36, h + 32, 34, m$glass)
   }
-  k$goal("upper floor", s * (len - 60), d / 2, h); k$goal("escalator", -s * run * (n - 1) / 2, d / 2, 8 * floor(n / 2))
+  k$goal("escalator", -s * run * (n - 1) / 2, d / 2, 8 * floor(n / 2))
 }
 
 # Skybridge over a corridor. size = span, width, height, depth of the doorways it
-# joins (areas in the config; the wall below each doorway is filled in here)
+# joins (areas in the config; the wall below each doorway is filled in here); a
+# fifth number if the doorway on the right is deeper. color and style: the
+# colours of the stores at the left and right end
 fit_bridge <- function(k, f) {
   m <- k$m; x <- f$size[[1]] / 2; w <- f$size[[2]] / 2; h <- f$size[[3]]; deep <- f$size[[4]]
+  right <- if (length(f$size) > 4) f$size[[5]] else deep
   k$box(-x, -w, x, w, h - 10, h, m$white, m$carpet)
-  for (e in list(c(-x - deep, -x), c(x, x + deep))) k$box(e[1], -w, e[2], w, 0, h, m$white, m$carpet)
+  for (e in list(c(-x - deep, -x), c(x, x + right))) k$box(e[1], -w, e[2], w, 0, h, m$white, m$carpet)
   for (y in c(-w, w - 4)) { k$box(-x, y, x, y + 4, h, h + 34, m$glass); k$box(-x, y - 1, x, y + 5, h + 34, h + 38, m$frame) }
+  for (y in c(-w - 1, w)) {
+    k$box(-x, y, 0, y + 1, h - 12, h + 2, m[[if (is.null(f$color)) "white" else f$color]])
+    k$box(0, y, x, y + 1, h - 12, h + 2, m[[if (is.null(f$style)) "white" else f$style]])
+  }
   k$goal("middle", 0, 0, h)
 }
 

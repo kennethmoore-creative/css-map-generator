@@ -23,18 +23,35 @@ dig <- function(under, level, half_all, middle, m) {
     parts[[length(parts) + 1]] <<- list(kind = "play", name = name, xy = rect_xy(r), z0 = z0, z1 = z1, side = side, top = top, bottom = bottom)
   }
   mat <- function(a, what) m[[or(areas[[a]][[what]], if (what == "floor") "tunnel_floor" else "tunnel_wall")]]
+  lid_of <- function(a) if (open[a]) level + if (or(areas[[a]]$top, 0) > 0) 0.1 else -0.5 else bed + high[a]
+  # Walls stand in the solid cells beside an area. Two must never overlap: the compiler
+  # drops both faces where they share a plane, which leaves a slit to see through. So at a
+  # corner that sticks out, the walls running east-west stop at the ones running north-south.
+  wall <- function(s, i, j, z0, z1, side) {
+    r <- s[[3]]; ci <- i + s[[1]]; cj <- j + s[[2]] # the solid cell this wall stands in
+    if (s[[2]] != 0) for (e in c(-1, 1)) {
+      b <- at(ci + e, cj)
+      if (!b) next
+      corner <- r; if (e < 0) { corner[3] <- r[1] + 8; r[1] <- r[1] + 8 } else { corner[1] <- r[3] - 8; r[3] <- r[3] - 8 }
+      if (z1 > lid_of(b)) put(corner, lid_of(b), z1, side) # taller than its neighbour
+    } else for (e in c(-1, 1)) { # a post closes the outside of a corner that goes in
+      if (at(i, j + e) || at(ci, cj + e) || at(ci + s[[1]], cj + e) || at(ci, cj + 2 * e)) next
+      put(c(r[1], if (e < 0) r[2] - 8 else r[4], r[3], if (e < 0) r[2] else r[4] + 8), z0, z1, side)
+    }
+    put(r, z0, z1, side)
+  }
   for (j in seq_along(my)) for (i in seq_along(mx)) {
     a <- own[i, j]
     if (!a) next
     r <- c(xs[i], ys[j], xs[i + 1], ys[j + 1])
     put(r, bed - 16, bed, mat(a, "floor"))
-    lid <- if (open[a]) level + if (or(areas[[a]]$top, 0) > 0) 0.1 else -0.5 else bed + high[a]
+    lid <- lid_of(a)
     if (!open[a]) put(r, lid, level - 32, mat(a, "wall"))
     sides <- list(list(-1, 0, c(r[1] - 8, r[2], r[1], r[4])), list(1, 0, c(r[3], r[2], r[3] + 8, r[4])),
                   list(0, -1, c(r[1], r[2] - 8, r[3], r[2])), list(0, 1, c(r[1], r[4], r[3], r[4] + 8)))
     for (s in sides) {
       b <- at(i + s[[1]], j + s[[2]])
-      if (!b) put(s[[3]], bed - 16, lid, mat(a, "wall"))
+      if (!b) wall(s, i, j, bed - 16, lid, mat(a, "wall"))
       else if (open[a] && !open[b]) put(s[[3]], level - 32, lid, mat(b, "wall")) # the edge of the ground above the way in
     }
   }
@@ -77,7 +94,9 @@ dig <- function(under, level, half_all, middle, m) {
   }
   # The rock under the ground: a sheet that hides the tunnels from above, open at the ways in
   hx <- half_all[1]; hy <- half_all[2]
-  wells <- rects[open, , drop = FALSE]
+  # Cut a little wider than the opening, so the ground's edge is buried in the walls. On the
+  # same plane as a wall the compiler drops both, leaving a slit under the barriers.
+  wells <- rects[open, , drop = FALSE] + rep(c(-4, -4, 4, 4), each = sum(open))
   gx <- sort(unique(c(-hx, hx, wells[, c(1, 3)]))); gy <- sort(unique(c(-hy, hy, wells[, c(2, 4)])))
   sheet <- list()
   for (j in seq_len(length(gy) - 1)) {

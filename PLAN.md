@@ -175,13 +175,17 @@ is kept in `config/wyndham_park_hostage.yaml`.
 - [x] Play forts with crawl spaces, upper decks, a ladder and slides; every level
       and crawl space checked as reachable
 
-**Open question:** how to set the park up for balanced play. Ken hasn't settled the
-game mode, sites or spawns, and wants to explore this together later. As a hostage
-map the CTs won too often; as a bomb map the Ts have the head start.
+The sixth version (30 Dec 2026) is a balance pass. In the fifth, Ts reached both sites
+well before the CTs (A: 13 against 21 seconds, B: 15 against 32), and nothing drew
+anyone to the west playground.
 
-Known for Stage 3 (Wyndham Park): Ts reach both sites well before the CTs (A: 13 against 21
-seconds, B: 15 against 32). Also,
-the long north footpath and the lawn allow very long views.
+- [x] Site A moved into the west playground; site B unchanged
+- [x] CTs start midway between the sites and arrive about 2 to 3 seconds before the Ts
+- [x] Leafy bank below the CT start, so neither team sees the other's start
+- [x] More cover on the Ts' ways to both sites
+- [ ] Ken has played it and is happy with the balance
+
+Still true: the long north footpath and the lawn allow very long views.
 
 ### Progress: Pacific Werribee (`de_pacificwerribee`)
 
@@ -199,7 +203,13 @@ to 150 × 100 m. Built 30 Dec 2026. Settings are in `config/pacific_werribee.yam
 - [ ] Looks right and runs smoothly in the game (Ken to check)
 - [ ] Bots reach both sites and don't get stuck on shelves or kiosks (Ken to check)
 
-Ken played it and called it balanced, with great gameplay.
+Ken played it and called it balanced, with great gameplay. Then came these requests:
+
+- [x] Main corridors about 8 m wide instead of 5 to 6, with ceilings a third higher
+- [x] Big W closed: two short hallways now end in its shopfront
+- [x] Two more skybridges: Salon to Uniqlo and Coles to Kmart
+- [x] A colour for each big store
+- [ ] Ken has played the reworked version
 
 ### Progress: Wyndham Harbour (`de_wyndhamharbour`)
 
@@ -214,6 +224,7 @@ are in `config/wyndham_harbour.yaml`.
 - [x] Pier has one row of parking and a clear lane each way
 - [x] Handrails along the marina and a ladder to the apartment roof (Ken's requests)
 - [x] Ken has played it: "excellent"
+- [x] Waist-high cover on the sniper roofs, and the cafe open again
 
 ### Progress: Tanjung Mas (`cs_tanjungmas`)
 
@@ -226,6 +237,7 @@ Ts hold hostages. Built 30 Dec 2026. Settings are in `config/tanjung_mas.yaml`.
 - [x] Ways in by street, back street, mall service road, tower walkway (jump down), fire escape and tunnel
 - [x] One sniper's window in a mall tower, with a limited view of the house
 - [x] Ken has looked round it and sent changes
+- [x] See-through strips closed underground and round the stairs; house furnished more fully
 - [ ] Ken is happy with how it plays
 
 ## Stage 3: Make it fun to play
@@ -292,5 +304,5 @@ output/      generated maps and previews (not in Git)
 
 ## Next steps
 
-1. **Together:** explore how to balance `de_wyndhampark` (mode, sites, spawns).
-2. **Ken:** play the latest `cs_tanjungmas` and `de_wyndhamharbour`.
+1. **Ken:** play the rebalanced `de_wyndhampark`.
+2. **Ken:** play the latest `cs_tanjungmas`, `de_wyndhamharbour` and `de_pacificwerribee`.

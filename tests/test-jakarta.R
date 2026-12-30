@@ -17,7 +17,7 @@ without <- function(...) {
 }
 tunnels <- c(1000, 1290, 1040, 1410, -160, -40) # past the last way back up
 avenue <- c(740, -745, 760, -60, 0, 128)        # all lanes, level with the first side street
-yard <- c(735, -60, 755, 1610, 0, 128)          # both gates in the mall's east wall
+yard <- c(735, -60, 755, 1610, 0, 128)          # the gate in the mall's east wall
 ledge <- c(700, 230, 735, 300, 150, 260)        # on the tower ledge, before anyone can jump down
 escape <- c(700, 340, 812, 600, 170, 380)       # out of the sniper's window and down the fire escape
 back_street <- c(500, -1210, 540, -970, 0, 128)
@@ -105,6 +105,48 @@ test_that("the sniper's window sees some of the house but not the hostages, the 
   expect_equal(share(-2400, -760, -1510, 440, -1, 1), 0)
   people <- do.call(rbind, unlist(lapply(cfg$hostages, `[[`, "at"), recursive = FALSE))
   expect_false(any(in_view(cfg, c(684, 395, cfg$land_level + 326), people + rep(c(0, 0, 40), each = nrow(people)))))
+})
+
+test_that("tunnel walls never overlap, which would leave see-through slits at corners", {
+  parts <- Filter(function(b) b$name == "tunnel", cfg$blocks)
+  box <- t(vapply(parts, function(b) c(apply(b$xy, 2, min), b$z0, apply(b$xy, 2, max), b$z1), numeric(6)))
+  for (i in seq_len(nrow(box) - 1)) {
+    j <- (i + 1):nrow(box)
+    shared <- pmin(box[i, 4], box[j, 4]) - pmax(box[i, 1], box[j, 1]) > 0.1 & pmin(box[i, 5], box[j, 5]) - pmax(box[i, 2], box[j, 2]) > 0.1 &
+      pmin(box[i, 6], box[j, 6]) - pmax(box[i, 3], box[j, 3]) > 0.1
+    expect_false(any(shared))
+  }
+  # Seen from the middle of every tunnel, each level line ends on a wall
+  mid <- cfg$under_plan; z <- cfg$land_level - 160 + 50
+  walls <- box[box[, 3] < z & box[, 6] > z, ]
+  for (a in seq_len(nrow(mid))) for (turn in seq(0.003, 2 * pi, length.out = 720)) {
+    p <- c(mean(mid[a, c(1, 3)]), mean(mid[a, c(2, 4)])); d <- c(cos(turn), sin(turn))
+    lo <- pmin((walls[, 1] - p[1]) / d[1], (walls[, 4] - p[1]) / d[1]); hi <- pmax((walls[, 1] - p[1]) / d[1], (walls[, 4] - p[1]) / d[1])
+    lo <- pmax(lo, pmin((walls[, 2] - p[2]) / d[2], (walls[, 5] - p[2]) / d[2])); hi <- pmin(hi, pmax((walls[, 2] - p[2]) / d[2], (walls[, 5] - p[2]) / d[2]))
+    if (!any(hi >= pmax(lo, 0))) { fail(paste("open to the outside from tunnel", a, "at", round(turn * 180 / pi))); break }
+  }
+  succeed()
+})
+
+test_that("the ground is cut back into the walls of every way down, so no slit shows under the barriers", {
+  under <- cfg$underground$areas; ways <- Filter(function(a) isTRUE(a$open), under)
+  expect_length(ways, 3)
+  poly <- function(xy) sf::st_polygon(list(rbind(xy, xy[1, ])))
+  ground <- sf::st_union(sf::st_sfc(unlist(lapply(cfg$surfaces, function(s) lapply(s$pieces, function(p) poly(if (is.list(p)) p$xy[, 1:2] else p[, 1:2]))), recursive = FALSE)))
+  sheet <- sf::st_union(sf::st_sfc(lapply(cfg$sheet, function(r) poly(rect_xy(r)))))
+  for (a in ways) for (side in setdiff(1:4, c(north = 1, west = 2, south = 3, east = 4)[[a$down]])) for (layer in list(ground, sheet)) { # not the way in
+    xy <- rect_xy(unlist(a$rect))[c(1:4, 1), ][side + 0:1, ]
+    xy <- rbind(xy[1, ] * 0.9 + xy[2, ] * 0.1, xy[1, ] * 0.1 + xy[2, ] * 0.9)
+    gap <- as.numeric(sf::st_distance(sf::st_sfc(sf::st_linestring(xy)), layer))
+    expect_true(gap >= 2 && gap < 8) # clear of the wall's face, but buried in the wall, which is 8 thick
+  }
+})
+
+test_that("the neighbour's roof leads to the roof terrace, not straight in to the hostages", {
+  west <- Filter(function(b) b$name == "house" && min(b$xy[, 1]) < 1236 && max(b$xy[, 1]) > 1232 && b$z0 < cfg$land_level + 200 && b$z1 > cfg$land_level + 200, cfg$blocks)
+  shut <- function(y) any(vapply(west, function(b) min(b$xy[, 2]) < y && max(b$xy[, 2]) > y, NA))
+  expect_true(shut(820))
+  expect_true(all_ways$reachable[all_ways$place == "neighbour roof"])
 })
 
 test_that("the same config gives the same map, from stock parts, with no invisible barriers", {

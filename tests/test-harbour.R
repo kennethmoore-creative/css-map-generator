@@ -97,6 +97,21 @@ test_that("a rail runs along the marina, low enough to jump, open only at the ga
   expect_true(all(seq_len(nrow(gates)) %in% near[open])) # every gangway has its opening
 })
 
+test_that("every room can be walked into, and the cafe has its upper floors on top, not in the air", {
+  r <- climb_report(cfg)
+  rooms <- grepl("inside$", r$place)
+  expect_equal(sum(rooms), sum(vapply(cfg$fittings, function(f) f$type == "hall", NA)))
+  expect_true(all(r$reachable[rooms]))
+  cafe <- Filter(function(b) b$name == "cafe", cfg$blocks)
+  expect_equal(max(vapply(cafe, `[[`, 0, "high")), 366, tolerance = 0.05)
+})
+
+test_that("the lookout roof has low cover you can duck behind", {
+  low <- Filter(function(b) b$name %in% c("lookout", "apartments") && b$low == 484, cfg$blocks)
+  expect_equal(length(low), 12)
+  expect_true(all(vapply(low, `[[`, 0, "high") - 484 == 46)) # ducking is 45, standing eyes 64
+})
+
 test_that("the lookout roof is reached by its ladder and no other way", {
   roof <- function(c) { r <- climb_report(c); r$reachable[r$place == "lookout roof"] }
   shut <- cfg

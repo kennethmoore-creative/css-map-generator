@@ -30,7 +30,7 @@ test_that("every corridor and big store can be walked to", {
 
 test_that("raised spots and bomb sites can be reached", {
   reached <- climb_report(cfg)
-  expect_gte(nrow(reached), 9)
+  expect_gte(nrow(reached), 18)
   expect_true(all(reached$reachable))
 })
 
@@ -82,5 +82,35 @@ test_that("each new store has at least three ways in, none of them blocked", {
     }
   }
   reached <- climb_report(cfg)
-  expect_true(reached$reachable[reached$place == "bridge middle"])
+  expect_equal(sum(grepl("bridge middle$", reached$place) & reached$reachable), 3)
+})
+
+test_that("the skybridges join up: from Rebel to Uniqlo, and from Coles to Kmart, without coming down", {
+  floor_at <- function(x, y) any(vapply(cfg$blocks, function(b) b$kind == "play" && b$z1 == 128 && lengths(
+    sf::st_intersects(sf::st_sfc(poly(b$xy)), sf::st_sfc(sf::st_point(c(x, y))))) > 0, NA))
+  walk <- function(pts) {
+    for (i in seq_len(nrow(pts) - 1)) for (f in seq(0, 1, by = 0.05)) {
+      at <- round(pts[i, ] + f * (pts[i + 1, ] - pts[i, ])) + 0.5
+      tall <- Filter(function(b) b$z0 < 190 && b$z1 > 146 && b$kind != "ceiling" && lengths(
+        sf::st_intersects(sf::st_sfc(poly(b$xy)), sf::st_sfc(sf::st_point(at)))) > 0, cfg$blocks)
+      if (!floor_at(at[1], at[2]) || length(tall)) return(FALSE)
+    }
+    TRUE
+  }
+  expect_true(walk(rbind(c(-680, -430), c(-70, -430), c(-70, -575), c(850, -575))))
+  expect_true(walk(rbind(c(-740, 1130), c(40, 1130))))
+})
+
+test_that("corridors are wide and tall, Big W is only a front, and each big store has its own colour", {
+  main <- c("west mall", "north mall west", "north mall east", "coles mall", "rebel mall", "middle mall", "bank mall")
+  for (n in main) {
+    b <- sf::st_bbox(cfg$areas[[n]]$shape)
+    expect_gte(min(b[["xmax"]] - b[["xmin"]], b[["ymax"]] - b[["ymin"]]), 300)
+    expect_gte(cfg$areas[[n]]$ceiling, 360)
+  }
+  expect_false("big w" %in% names(cfg$areas))
+  expect_equal(sum(vapply(cfg$shops, function(s) identical(s$text, "BIG W"), NA)), 2)
+  brands <- unlist(lapply(Filter(function(a) a$kind == "store" && a$name != "rebel court", cfg$areas), `[[`, "brand"))
+  expect_length(brands, 6)
+  expect_false(anyDuplicated(brands) > 0)
 })

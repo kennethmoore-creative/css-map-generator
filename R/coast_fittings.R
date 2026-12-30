@@ -58,6 +58,13 @@ coast_apartments <- function(k, f) {
     for (s in c(-16, 14)) k$box(min(d1 * w, x + d1), y + s, max(d1 * w, x + d1), y + s + 2, l[[3]], top + 12, m$beam)
   }
   if (length(f$ladders)) k$goal("roof", 0, 0, top + 12)
+  # Low walls near the edge of the roof: hide a ducking player, shoot over them standing
+  side_check(f$cover, 1)
+  for (o in f$cover) {
+    a <- o[[2]] - o[[3]] / 2; b <- o[[2]] + o[[3]] / 2; z <- top + 12
+    switch(o[[1]], n = k$box(a, d - 8, b, d + 2, z, z + 46, m$stone, m$kerb), s = k$box(a, -d - 2, b, -d + 8, z, z + 46, m$stone, m$kerb),
+           e = k$box(w - 8, a, w + 2, b, z, z + 46, m$stone, m$kerb), w = k$box(-w - 2, a, -w + 8, b, z, z + 46, m$stone, m$kerb))
+  }
   bays <- max(1, floor(2 * w / 130))
   for (i in seq_len(n)) {
     z <- (i - 1) * 118
@@ -120,6 +127,9 @@ coast_hall <- function(k, f) {
     put(x, long, 0, h, wall)
   }
   k$box(-w + t, -d + t, w - t, d - t, 0, 1, m$wood) # floor
+  o <- f$doors[[1]] # just inside the first door, clear of any furniture
+  k$goal("inside", if (o[[1]] %in% c("s", "n")) o[[2]] else (w - t - 40) * (if (o[[1]] == "e") 1 else -1),
+         if (o[[1]] %in% c("s", "n")) (d - t - 40) * (if (o[[1]] == "n") 1 else -1) else o[[2]], 1)
   if (is.null(f$upper)) k$box(-w - 24, -d - 24, w + 24, d + 24, h, h + 14, m$roof)
   else k$mass(-w, -d, w, d, h, f$upper, wall, m$roof)
   for (x in seq(-w + 90, w - 80, length.out = max(1, round(w / 130)))) for (y in if (d > 100) c(-d / 2, d / 2) else 0) { # two rows, or a counter shades the room
