@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-Stage 1 of `PLAN.md` is built: `de_testarena` compiles, loads in the real engine, and bots fight and plant on it (checked 2026-12-29 on a dedicated server). Ken confirmed textures, lighting, buying and defusing in the game client. Stage 2's first real place, `de_wyndhampark`, was played and liked by Ken as a flat first version; Ken then played the version with hills and the bridge and asked for the third: no invisible barriers, thickets, a usable south path and multi-level play forts. Then came `cs_wyndhampark` (hostage rescue, three new playgrounds at the east end), which Ken played with bots: CTs won far too often, by killing all the Ts. The current version is a bomb map again, `de_wyndhampark`, with new sites and spawns. **Its balance is an open question** Ken wants to explore together later, so treat the current game mode, sites and spawns as provisional. The hostage version is kept in `config/wyndham_park_hostage.yaml`. The second real place is indoors: `de_pacificwerribee`, a shopping centre, built 2026-12-30. Ken played it and called it balanced, with great gameplay.
+Stage 1 of `PLAN.md` is built: `de_testarena` compiles, loads in the real engine, and bots fight and plant on it (checked 2026-12-29 on a dedicated server). Ken confirmed textures, lighting, buying and defusing in the game client. Stage 2's first real place, `de_wyndhampark`, was played and liked by Ken as a flat first version; Ken then played the version with hills and the bridge and asked for the third: no invisible barriers, thickets, a usable south path and multi-level play forts. Then came `cs_wyndhampark` (hostage rescue, three new playgrounds at the east end), which Ken played with bots: CTs won far too often, by killing all the Ts. The current version is a bomb map again, `de_wyndhampark`, with new sites and spawns. **Its balance is an open question** Ken wants to explore together later, so treat the current game mode, sites and spawns as provisional. The hostage version is kept in `config/wyndham_park_hostage.yaml`. The second real place is indoors: `de_pacificwerribee`, a shopping centre, built 2026-12-30. Ken played it and called it balanced, with great gameplay. The third is `de_wyndhamharbour`, Werribee South's marina, built 2026-12-30; Ken played it and called it excellent; since then the pier has a real driving lane, the marina has handrails and the apartments have a roof ladder. The fourth is `cs_tanjungmas`, a Jakarta estate in the spirit of `cs_militia`, first drafted 2026-12-30; Ken has looked round it and sent two rounds of changes, but hasn't judged its balance yet.
 
 `README.md` is Ken's original prompt plus ChatGPT's plan, which `PLAN.md` supersedes. Don't follow it where they differ.
 
@@ -21,6 +21,8 @@ R="/c/Program Files/R/R-4.5.2/bin/Rscript.exe"
 "$R" -e 'testthat::test_file("tests/test-park.R")'    # run the test files in parallel
 "$R" -e 'testthat::test_file("tests/test-hostage.R")'
 "$R" -e 'testthat::test_file("tests/test-mall.R")'
+"$R" -e 'testthat::test_file("tests/test-harbour.R")'
+"$R" -e 'testthat::test_file("tests/test-jakarta.R")'
 "$R" -e 'testthat::test_file("tests/test-map.R", desc = "every face points outwards")'  # one test
 python playtest.py              # 4 parallel 45 s bot matches; exits non-zero if bots never fight
 ```
@@ -54,6 +56,20 @@ A config with a `geo:` section is a real place. `read_layout()` hands it to `R/p
 
 A config with an `areas:` section is an indoor floor plan, read by `R/mall.R`: walkable areas are cut out of one solid building (where two overlap, the first listed wins), and shopfronts fill the free walls of `mall` areas automatically. Fittings (shelves, checkouts, kiosks, signs, the Myer upper floor) are drawn in `R/mall_fittings.R` and placed by `fittings:`.
 
+A config with a `land:` section is a coastal map, read by `R/coast.R`: named land shapes (the first listed wins) become the ground, everything else is sea. Shores, house rows and boats are generated from lines; designs are in `R/coast_fittings.R`, falling back to `R/mall_fittings.R`.
+
+The Jakarta map is also a `land:` config, without sea. `underground:` areas (car park, tunnels, stairs) are built by `R/dig.R`, all at one depth. `R/levels.R` is the walking check for maps with several storeys, `R/sight.R` tests what can be seen from a point in 3D, and the houses, gate, towers and walls are in `R/estate_fittings.R`.
+
+- Jakarta: Ken's brief is the feel of `cs_militia` with the estate's look. Keep the main stairs as Ken asked: north, corner landing, then west. **Never write real addresses, house coordinates or the names of the streets round the house in this public repo.**
+- The house has about 700 square metres of floor, matching the militia house without its garage (measured from its BSP). Keep it near that.
+- Ken doesn't want a bridge between the mall and the houses. The walkway along the tower stops at the mall wall and players jump down to the street. Ken's replacement for the bridge is the fire escape below the sniper's window: climb out, go down, jump the street to the neighbour's flat roof, then a ladder to the house's roof terrace. `levels.R` doesn't model running jumps, so `test-jakarta.R` checks the gap instead.
+- Ken had the tunnel into the house removed; the only tunnel comes up in the service building behind the back gate. Don't add it back.
+- Leafy props are much wider than their `radius` (`tree_small` reaches 200, `bushgreenbig` 88) and grow through walls into rooms. Keep them that far from buildings people can enter.
+- The sniper's room in the Prime Tower is meant to be limited: most of the roof terrace and a little of upstairs, but no hostages, ground floor or CT start. `test-jakarta.R` checks this.
+- `railings:` draws low handrails just inside a quay, opening by itself at each gangway and at the ends of the bridge. Boats need a clear channel between the breakwaters and under the bridge, so the sides facing it are `quay` walls: `rocks` banks reach 155 out and block it (`test-harbour.R` checks). Ken saw bots fall in and get stuck without them. `ladders` on an `apartments` fitting leads to its roof. Ken is happy for the lookout roof to be strong, but it must not see the T start, which is why the Ts start behind the tall boat shed (`test-harbour.R` checks). Keep the way for cars clear from Quay Boulevard through the plaza and along the pier (also checked). The restaurant and its dining areas stand on a `terrace` 1.5 m up, as they do in real life; things on it take `up: 60` (fittings) or `z: 60` (props).
+- Harbour outlines were traced by hand from `data/raw/wyndham_harbour_osm.json` into the config and squeezed (streets about a quarter of real length, houses and boats full size). `frame: pier` measures along and across the pier.
+- Harbour shores have the land on the left of the direction of travel. The sea is kept deep so bots don't try to walk through it; the beach and the boat ramp are the ways out.
+- `cfg$walkable` tells the route check where the sea is. Jetties, gangways and the bridge count as walkable decks.
 - Ken's rules for the shopping centre: 150 x 100 m, keep all main corridors, small shops are fronts nobody can enter, big stores (Big W, Coles, Kmart, Myer, Rebel, Salon, Uniqlo) can be entered.
 - `bridge` fitting = skybridge: it needs a passage area at each end, whose lower part it fills in. `mezzanine` takes `style: mirror` to put the escalator at the other end.
 - Fittings hang on walls with angle 0 facing south, 90 east, 180 north, 270 west.
@@ -76,7 +92,7 @@ A config with an `areas:` section is an indoor floor plan, read by `R/mall.R`: w
 - `fence: extensions`, `bridge: rail_gap` and `signs` hold other marked-up requests.
 - `extra_playgrounds`, `extra_tracks` and `remove_paths` hold Ken's drawn changes to the real layout, in park metres. A pad's `level_at` borrows the height of another spot; use it (and `blend`) when a terrace on a slope makes the ground too steep.
 - Ground is one jigsaw with shared corners (`jigsaw()`). Don't stack thin ground layers: the covered ground goes black and leaves dark lines along edges. `merge_corners()` removes needle-thin slivers, which make `vbsp` fail with "bounds out of range" / "HashVec".
-- Never use `on`/`off`/`yes`/`no` as YAML keys; they parse as booleans. Use `enabled`. `check_keys()` rejects unknown settings.
+- Never use `on`/`off`/`yes`/`no` as YAML keys; they parse as booleans. So do bare `n` and `y`, which once cost the harbour its north doors: write `"n"`. Use `enabled`. `check_keys()` rejects unknown settings.
 - Trees: only the `de_inferno` ones are green and leafy. HL2 `props_foliage` trees are nearly bare and `cs_militia` ones are orange.
 - Changes to shared code must leave the `de_testarena` VMF unchanged unless intended.
 - Map changes belong in the YAML, not in R code.

@@ -201,6 +201,33 @@ to 150 × 100 m. Built 30 Dec 2026. Settings are in `config/pacific_werribee.yam
 
 Ken played it and called it balanced, with great gameplay.
 
+### Progress: Wyndham Harbour (`de_wyndhamharbour`)
+
+Werribee South's marina, squeezed to 118 x 164 m. Built 30 Dec 2026. Settings
+are in `config/wyndham_harbour.yaml`.
+
+- [x] Pier with its U-shaped drive, car park, mini golf and waterfront restaurant
+- [x] Bomb site A at the roundabout, B on the pier
+- [x] CTs start on the northern beach, Ts by the fuel dock
+- [x] A bridge joins the breakwaters: a second way to the pier
+- [x] Two or more streets through the houses for each team
+- [x] Pier has one row of parking and a clear lane each way
+- [x] Handrails along the marina and a ladder to the apartment roof (Ken's requests)
+- [x] Ken has played it: "excellent"
+
+### Progress: Tanjung Mas (`cs_tanjungmas`)
+
+A Jakarta housing estate, with the feel of `cs_militia`: CTs storm a house where
+Ts hold hostages. Built 30 Dec 2026. Settings are in `config/tanjung_mas.yaml`.
+
+- [x] Estate gate and palm-lined avenue, with the CTs starting outside
+- [x] Two-storey house with roof terrace and gardens, about as big as militia's
+- [x] Main stairs north to a corner landing, then west
+- [x] Ways in by street, back street, mall service road, tower walkway (jump down), fire escape and tunnel
+- [x] One sniper's window in a mall tower, with a limited view of the house
+- [x] Ken has looked round it and sent changes
+- [ ] Ken is happy with how it plays
+
 ## Stage 3: Make it fun to play
 
 **Outcome:** a map you would choose to play, not just show people.
@@ -266,4 +293,4 @@ output/      generated maps and previews (not in Git)
 ## Next steps
 
 1. **Together:** explore how to balance `de_wyndhampark` (mode, sites, spawns).
-2. **Ken:** choose the next place, when ready.
+2. **Ken:** play the latest `cs_tanjungmas` and `de_wyndhamharbour`.

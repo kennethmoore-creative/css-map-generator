@@ -36,6 +36,7 @@ turns <- function(xy) {
 # One face of a solid. pts = three points, clockwise as seen from outside.
 side_text <- function(id, pts, mat, u, v, shift = c(0, 0), scale = c(0.25, 0.25), lightmap = 32,
                       smooth = 0) {
+  if (length(mat) != 1) stop("A surface has no material; is a name missing from the config's materials?")
   axis <- function(a, k) {
     sprintf("[%.6f %.6f %.6f %.4f] %.6f", a[1], a[2], a[3], shift[k], scale[k])
   }
@@ -54,7 +55,7 @@ solid_text <- function(id, sides) {
 # points clockwise as seen from outside the solid.
 # fit = TRUE stretches a 512px texture exactly once over each face (crates).
 prism <- function(id, xy, z0, z1, side, top = side, bottom = side,
-                  fit = FALSE, lightmap = 32) {
+                  fit = FALSE, lightmap = 32, tile = NULL) {
   if (nrow(xy) < 3 || any(turns(xy) <= 0)) {
     stop("Footprint must be convex, anticlockwise and have no collinear points")
   }
@@ -64,7 +65,7 @@ prism <- function(id, xy, z0, z1, side, top = side, bottom = side,
   corners <- rbind(cbind(xy, z0), cbind(xy, z1))
 
   face <- function(pts, mat, u, v, use) {
-    scale <- c(0.25, 0.25)
+    scale <- if (is.null(tile)) c(0.25, 0.25) else tile
     shift <- c(0, 0)
     if (fit) {
       p <- cbind(corners[use, ] %*% u, corners[use, ] %*% v)
@@ -97,19 +98,19 @@ prism <- function(id, xy, z0, z1, side, top = side, bottom = side,
   solid_text(id, out)
 }
 
-# A triangular column of ground from z = 0 up to its own height at each corner.
-ground_piece <- function(id, xy, z, side, top) {
-  stopifnot(nrow(xy) == 3, all(z > 0), all(turns(xy) > 0))
+# A triangular column of ground from z = base up to its own height at each corner.
+ground_piece <- function(id, xy, z, side, top, base = 0) {
+  stopifnot(nrow(xy) == 3, all(z > base), all(turns(xy) > 0))
   pt <- function(i, h) c(xy[i, ], h)
   flat <- list(c(1, 0, 0), c(0, -1, 0))
   walls <- vapply(1:3, function(i) {
     j <- i %% 3 + 1
     d <- xy[j, ] - xy[i, ]
-    side_text(id, list(pt(i, 0), pt(i, z[i]), pt(j, z[j])), side, c(d / sqrt(sum(d^2)), 0), c(0, 0, -1))
+    side_text(id, list(pt(i, base), pt(i, z[i]), pt(j, z[j])), side, c(d / sqrt(sum(d^2)), 0), c(0, 0, -1))
   }, "")
   solid_text(id, c(
     side_text(id, list(pt(3, z[3]), pt(2, z[2]), pt(1, z[1])), top, flat[[1]], flat[[2]], smooth = 1),
-    side_text(id, list(pt(1, 0), pt(2, 0), pt(3, 0)), side, flat[[1]], flat[[2]]), walls))
+    side_text(id, list(pt(1, base), pt(2, base), pt(3, base)), side, flat[[1]], flat[[2]]), walls))
 }
 
 # A ramp. xy = four anticlockwise corners; it rises from edge 1-2 up to edge 3-4.

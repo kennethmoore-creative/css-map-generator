@@ -4,6 +4,7 @@ read_layout <- function(path) {
   cfg <- yaml::read_yaml(path)
   if (!is.null(cfg$geo)) return(read_park(cfg)) # real places: see R/park.R
   if (!is.null(cfg$areas)) return(read_mall(cfg)) # indoor floor plans: see R/mall.R
+  if (!is.null(cfg$land)) return(read_coast(cfg)) # flat places, by the water or over tunnels: see R/coast.R
   cfg$width <- cfg$depth <- cfg$size
   cfg$margin <- 0
   or <- function(x, default) if (is.null(x)) default else x
@@ -46,7 +47,7 @@ check_layout <- function(cfg) {
   shapes <- lapply(low, function(b) poly(b$xy))
   reach <- vapply(low, function(b) c(apply(b$xy, 2, min), apply(b$xy, 2, max)), c(0, 0, 0, 0))
   for (b in cfg$blocks) {
-    scenery <- b$kind %in% c("edge", "bridge") # may run past the playable area
+    scenery <- b$kind %in% c("edge", "bridge", "shore") # may run past the playable area
     if (!scenery && any(t(abs(b$xy)) > half)) bad <- c(bad, paste(b$name, "is outside the map"))
     if (b$z1 > cfg$sky_height) bad <- c(bad, paste(b$name, "is taller than the sky"))
   }
@@ -57,10 +58,12 @@ check_layout <- function(cfg) {
     label <- sprintf("%s spawn at %g, %g", sp$team[i], sp$x[i], sp$y[i])
     if (any(abs(c(sp$x[i], sp$y[i])) > half - 24)) bad <- c(bad, paste(label, "touches the boundary"))
     # Players are 32 wide, so 24 covers a corner-on overlap
-    maybe <- which(reach[1, ] < sp$x[i] + 24 & reach[3, ] > sp$x[i] - 24 & reach[2, ] < sp$y[i] + 24 & reach[4, ] > sp$y[i] - 24)
+    storey <- is.null(cfg$sheet) | vapply(low, function(b) b$z0 < sp$z[i] + 72 && b$z1 > sp$z[i], NA) # not upstairs or in a tunnel
+    maybe <- which(storey & reach[1, ] < sp$x[i] + 24 & reach[3, ] > sp$x[i] - 24 & reach[2, ] < sp$y[i] + 24 & reach[4, ] > sp$y[i] - 24)
     near <- vapply(shapes[maybe], function(s) sf::st_distance(p, s)[1] < 24, NA)
     for (k in maybe[near]) bad <- c(bad, paste(label, "overlaps", low[[k]]$name))
     for (pr in cfg$props) {
+      if (!is.null(cfg$sheet) && abs(pr$at[3] - sp$z[i]) > 100) next # on another floor
       if (sqrt(sum((pr$at[1:2] - c(sp$x[i], sp$y[i]))^2)) < pr$radius + 24) {
         bad <- c(bad, paste(label, "overlaps", basename(pr$model)))
       }
@@ -82,6 +85,22 @@ vehicle_glass <- c(
   "models/props/de_nuke/car_nuke_black.mdl" = "models/props/de_nuke/car_nuke_glass.mdl",
   "models/props/de_nuke/truck_nuke.mdl" = "models/props/de_nuke/truck_nuke_glass.mdl",
   "models/props/de_train/utility_truck.mdl" = "models/props/de_train/utility_truck_windows.mdl"
+)
+
+# Stock models the compiler refuses as fixed scenery; these stand as objects instead
+standing_models <- c(
+  "models/props/cs_office/chair_office.mdl",
+  "models/props/cs_office/plant01.mdl",
+  "models/props/cs_office/table_coffee.mdl",
+  "models/props/cs_office/tv_plasma.mdl",
+  "models/props/de_inferno/chairantique.mdl",
+  "models/props/de_inferno/claypot01.mdl",
+  "models/props/de_inferno/claypot02.mdl",
+  "models/props/de_inferno/potted_plant1.mdl",
+  "models/props/de_tides/vending_cart.mdl",
+  "models/props/de_train/barrel.mdl",
+  "models/props_c17/furnituredresser001a.mdl",
+  "models/props_c17/furniturewashingmachine001a.mdl"
 )
 
 zone_grid <- function(r) {
@@ -112,9 +131,15 @@ layout_to_vmf <- function(cfg) {
   ents <- character()
   # Zones reach from the floor to 128 above the highest ground inside them
   zone_top <- function(r) if (is.null(cfg$ground)) 128 else 128 + max(cfg$ground(zone_grid(r)))
+  if (!is.null(cfg$water_brush)) { # one sheet of sea, under and around the land
+    w <- cfg$water_brush
+    world <- c(world, prism(id, rect_xy(w$rect), 0, w$top, hidden, top = w$material))
+    ents <- c(ents, entity(id, "water_lod_control", origin = "0 0 600", cheapwaterstartdistance = 2000, cheapwaterenddistance = 4000))
+  }
+  for (r in cfg$sheet) world <- c(world, prism(id, rect_xy(r), cfg$land_level - 32, cfg$land_level - 16, hidden)) # rock over the tunnels
   for (s in cfg$surfaces) { # the shaped ground of a real place; only the top is seen
     ents <- c(ents, entity(id, "func_detail", brush = paste(vapply(s$pieces, function(xy) {
-      ground_piece(id, xy, cfg$ground(xy), hidden, s$material)
+      ground_piece(id, xy, cfg$ground(xy), hidden, s$material, base = if (is.null(cfg$ground_base)) 0 else cfg$ground_base)
     }, ""), collapse = "")))
   }
   for (b in cfg$blocks) {
@@ -122,11 +147,15 @@ layout_to_vmf <- function(cfg) {
       ents <- c(ents, entity(id, "func_ladder", brush = prism(id, b$xy, b$z0, b$z1, b$side)))
       next
     }
+    if (b$kind == "pane") {
+      ents <- c(ents, entity(id, "func_breakable", health = 5, material = 0, spawnflags = 0, brush = prism(id, b$xy, b$z0, b$z1, b$side)))
+      next
+    }
     s <- if (b$kind == "ramp") wedge(id, b$xy, b$z0, b$z1, b$side, b$top)
          else if (identical(b$shape, "slope")) sloped_solid(id, b$xy, b$bottoms, b$tops, b$side, b$top)
          else if (identical(b$shape, "pyramid")) pyramid(id, b$xy, b$z0, b$z1, b$side)
          else prism(id, b$xy, b$z0, b$z1, b$side, top = b$top, bottom = if (is.null(b$bottom)) b$side else b$bottom, fit = b$kind == "crate" || isTRUE(b$fit),
-               lightmap = if (b$kind == "crate") 16 else 32)
+               lightmap = if (b$kind == "crate") 16 else 32, tile = b$tile)
     # Only buildings block visibility; small things are detail to keep vvis fast
     if (b$kind %in% c("building", "ceiling")) world <- c(world, s)
     else ents <- c(ents, entity(id, "func_detail", brush = s))
@@ -160,6 +189,11 @@ layout_to_vmf <- function(cfg) {
   }
   for (p in cfg$props) {
     glass <- unname(vehicle_glass[p$model])
+    if (p$model %in% standing_models) {
+      ents <- c(ents, entity(id, "prop_dynamic_override", model = p$model, origin = paste(p$at, collapse = " "), angles = paste(0, p$angle, 0),
+        solid = if (is.null(p$solid)) 6 else p$solid))
+      next
+    }
     for (model in c(p$model, glass[!is.na(glass)])) {
       ents <- c(ents, entity(id, "prop_static", model = model,
         origin = paste(p$at, collapse = " "), angles = paste(0, p$angle, 0),

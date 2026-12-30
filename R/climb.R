@@ -6,6 +6,8 @@
 # the side facing the nearest spawn.
 climb_report <- function(cfg, step = 8) {
   if (!length(cfg$goals)) return(data.frame())
+  if (!is.null(cfg$sheet)) return(level_report(cfg)) # storeys and tunnels: see R/levels.R
+  if (isTRUE(cfg$whole_climb)) return(climb_area(cfg, cfg$goals, 16)) # one walk over the whole map
   at <- t(vapply(cfg$goals, function(g) g$xy, c(0, 0)))
   area <- if (nrow(at) > 1) stats::cutree(stats::hclust(stats::dist(at), "single"), h = 700) else 1
   do.call(rbind, lapply(unique(area), function(a) climb_area(cfg, cfg$goals[area == a], step)))
@@ -16,6 +18,7 @@ climb_area <- function(cfg, goals, step) {
   half <- c(cfg$width, cfg$depth) / 2 - 32 # stay inside the edge fence
   lo <- pmax(apply(at[, 1:2, drop = FALSE], 2, min) - 420, -half)
   hi <- pmin(apply(at[, 1:2, drop = FALSE], 2, max) + 420, half)
+  if (isTRUE(cfg$whole_climb)) { lo <- -half; hi <- half }
   gx <- seq(lo[1], hi[1], by = step)
   gy <- seq(lo[2], hi[2], by = step)
   nx <- length(gx)
@@ -66,17 +69,18 @@ climb_area <- function(cfg, goals, step) {
   cell <- unlist(cell); bottom <- unlist(bottom); top <- unlist(top); leap <- unlist(leap)
   by_cell <- split(seq_along(cell), factor(cell, levels = seq_len(nrow(xy))))
 
+  dry <- if (is.null(cfg$dry)) -Inf else cfg$dry # don't count wading
   # Standing places: the ground and every top with room above it
   spots <- lapply(seq_len(nrow(xy)), function(i) {
     s <- by_cell[[i]]
     z <- unique(c(ground[i], top[s][top[s] > ground[i]]))
-    if (!length(s)) return(cbind(i, z, Inf, 18))
+    if (!length(s)) return(if (z >= dry) cbind(i, z, Inf, 18))
     room <- vapply(z, function(h) {
       if (any(bottom[s] < h - 0.01 & top[s] > h + 0.01)) return(-1)
       above <- bottom[s][bottom[s] >= h - 0.01 & top[s] > h + 0.01]
       if (length(above)) min(above) - h else Inf
     }, 0)
-    keep <- room >= 45
+    keep <- room >= 45 & (is.null(cfg$dry) | z >= dry)
     cbind(rep(i, sum(keep)), z[keep], room[keep], ifelse(z[keep] %in% top[s][leap[s]], 40, 18)) # last: highest way up
   })
   spots <- do.call(rbind, spots)
@@ -95,6 +99,10 @@ climb_area <- function(cfg, goals, step) {
     from <- xy[spots[, 1], , drop = FALSE]
     far <- apply(at, 1, function(g) (from[, 1] - g[1])^2 + (from[, 2] - g[2])^2 > 200^2)
     queue <- which(rowSums(far) == ncol(far) & spots[, 2] == 0 & cfg$indoors(from))
+  }
+  if (isTRUE(cfg$whole_climb)) { # start where the first Ts stand
+    p <- cfg$spawn_points[cfg$spawn_points$team == "t", ]
+    queue <- which((xy[spots[, 1], 1] - p$x[1])^2 + (xy[spots[, 1], 2] - p$y[1])^2 < 40^2 & abs(spots[, 2] - ground[spots[, 1]]) < 1)
   }
   seen[queue] <- TRUE
   while (length(queue)) {

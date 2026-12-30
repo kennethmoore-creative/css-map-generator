@@ -1,0 +1,291 @@
+# A Jakarta housing estate behind a shopping centre, as a hostage-rescue map in the
+# spirit of cs_militia. Street plan (c) OpenStreetMap contributors, ODbL, traced and
+# squeezed to about half size. The target house is an invented design; its rooms are
+# not those of any real house.
+#
+# Source units; x runs east, y north. Heights are above the ground.
+name: cs_tanjungmas
+width: 6720
+depth: 4840
+middle: [0, 0]
+margin: 300
+sky_height: 2700
+wall_height: 408
+skyname: sky_day02_05
+land_level: 400
+ground_grid: 640
+
+materials:
+  ground: nature/dirtfloor006a
+  boundary: nature/dirtfloor006a
+  roof: concrete/concretefloor028a
+  window: de_nuke/nukwindowa
+  garage: metal/metalshutters001a
+  door: wood/woodwall014a
+  rail: metal/metalfence001a
+  glass: glass/offwndwb
+  frame: metal/metalwall032a
+  timber: wood/woodwall009a
+  slat: wood/woodwall009a
+  beam: wood/woodwall009a
+  plank: wood/woodfloor005a
+  slide: metal/metalwall013a
+  post: wood/woodwall009a
+  tread: concrete/concretefloor011a
+  leaves: nature/grassfloor002a
+  soil: nature/dirtfloor012a
+  kerb: concrete/concretefloor011a
+  kerb_black: concrete/concretewall008a
+  shingle: tile/tileroof004a
+  glow: lights/white001
+  white: building_template/building_template007a
+  cream: building_template/building_template022a
+  sand: plaster/plasterwall022a
+  salmon: building_template/building_template024a
+  grey: concrete/concretewall001a
+  panel: concrete/concretewall010a
+  dark_stone: concrete/concretewall071a
+  house: plaster/milwall003
+  house_inside: plaster/prodwllb
+  house_floor: tile/tilefloor012a
+  wood: wood/woodfloor007a
+  counter: tile/tilefloor012a
+  paving: concrete/concretefloor023a
+  tower: building_template/building_template013h
+  yellow: building_template/building_template005a
+  red: metal/metalwall013a
+  gate_green: tile/tilefloor019a
+  canopy: metal/metalwall042a
+  tank: wood/woodwall014a
+  bars: metal/metalfence001a
+  slats: metal/metalfence003a
+  grate: metal/metalgrate013a
+  pool: tile/tilefloor019a
+  black: halflife/black
+  navy: de_chateau/cnstrcttarpb
+  tunnel_wall: concrete/concretewall044a
+  tunnel_floor: concrete/concretefloor008a
+  ramp: concrete/concretefloor024a
+  blue: de_nuke/nukmetwalli
+
+house_walls: [white, cream, house, sand, salmon]
+
+ground_kinds:
+  grass: nature/grassfloor002a
+  road: concrete/concretefloor033a
+  paving: concrete/concretefloor001a
+  path: concrete/concretefloor023a
+  field: nature/dirtfloor006a
+
+land:                        # where shapes overlap, the first wins
+  - {name: north lane, kind: road, rect: [-2400, -330, 2330, -140]}
+  - {name: south lane, kind: road, rect: [-2400, -660, 2330, -470]}
+  - {name: turning gap west, kind: road, rect: [-730, -470, -560, -330]}
+  - {name: turning gap east, kind: road, rect: [760, -470, 930, -330]}
+  - {name: turning gap far east, kind: road, rect: [2145, -470, 2310, -330]}
+  - {name: outer road, kind: road, rect: [-2400, -760, -1900, 420]}
+  - {name: gate median, kind: grass, rect: [-1900, -470, 2330, -330]}
+  - {name: west street, kind: road, rect: [760, -140, 930, 1600]}
+  - {name: east street, kind: road, rect: [2145, -140, 2310, 1600]}
+  - {name: north street, kind: road, rect: [930, 1455, 2145, 1600]}
+  - {name: south street west, kind: road, rect: [-730, -1190, -560, -660]}
+  - {name: back street, kind: road, rect: [-560, -1190, 1230, -1040]}
+  - {name: south street east, kind: road, rect: [1060, -1040, 1230, -660]}
+  - {name: side alley, kind: path, rect: [310, -1040, 440, -660]}
+  - {name: mall entrance, kind: road, rect: [-1900, 90, -1300, 330]}
+  - {name: service road, kind: road, rect: [-1300, -20, 330, 330]}
+  - {name: service lane, kind: road, rect: [-1480, 330, -1150, 1150]}
+  - {name: back lane, kind: road, rect: [-1150, 1000, 150, 1150]}
+  - {name: tower lane, kind: road, rect: [-40, 760, 760, 1120]}
+  - {name: tower yard, kind: paving, rect: [330, -60, 745, 330]}
+  - {name: drive, kind: path, rect: [1690, 460, 2145, 770]}
+  - {name: garden path, kind: path, rect: [1360, -60, 1440, 130]}
+  # From the back door north, then east to the back gate
+  - {name: back garden path, kind: path, rect: [1690, 980, 1790, 1240]}
+  - {name: back gate path, kind: path, rect: [1790, 1140, 1920, 1240]}
+  - {name: service path, kind: path, rect: [1760, 1240, 1920, 1385]}
+  - {name: gang, kind: path, rect: [930, 980, 1230, 1050]}
+  - {name: pavement, kind: paving, rect: [-1900, -760, -1500, 420]}
+  - {name: everything else, kind: grass, rect: [-3900, -2900, 3900, 2900]}
+
+underground:                 # first listed wins; everything is at one depth
+  depth: 160
+  areas:
+    - {name: car ramp, rect: [-1300, 140, -980, 300], open: true, down: east, style: ramp, rail: true}
+    - {name: car park, rect: [-980, 0, -260, 560], height: 120, bright: 110}
+    - {name: service corridor, rect: [-260, 200, 420, 310], height: 104}
+    - {name: plant room, rect: [420, 180, 740, 430], height: 120, bright: 110}
+    - {name: yard stairs, rect: [620, 10, 700, 180], open: true, down: north, rail: true}
+    - {name: north tunnel, rect: [560, 430, 660, 1300], height: 104}
+    - {name: tunnel to the shed, rect: [560, 1300, 1480, 1400], height: 104}
+    - {name: shed stairs, rect: [1480, 1310, 1650, 1390], open: true, down: west, rail: true}
+
+house_rows:                  # houses stand to the left of from -> to, facing it. skip = an open lane
+  - {from: [310, -740], to: [-540, -740], count: 3, width: 250, depth: 230, tiled: true, seed: 21}
+  - {from: [1040, -740], to: [440, -740], count: 2, width: 270, depth: 230, tiled: true, seed: 22}
+  - {from: [2310, -740], to: [1290, -740], count: 3, width: 260, depth: 230, tiled: true, seed: 23}
+  - {from: [1200, -1240], to: [-700, -1240], count: 6, width: 280, depth: 210, tiled: true, seed: 24}
+  - {from: [2360, 1520], to: [2360, -100], count: 5, width: 270, depth: 210, tiled: true, seed: 25}
+  - {from: [980, 1630], to: [2300, 1630], count: 4, width: 260, depth: 210, tiled: true, seed: 26}
+  # Rooftops beyond the walls, seen from the terrace and the pool deck
+  - {from: [2720, 1820], to: [2720, -1300], count: 9, width: 280, depth: 230, tiled: true, seed: 31}
+  - {from: [3090, 1820], to: [3090, -1300], count: 9, width: 280, depth: 230, tiled: true, seed: 32}
+  - {from: [980, 2010], to: [2600, 2010], count: 5, width: 260, depth: 230, tiled: true, seed: 33}
+  - {from: [2560, -1100], to: [1300, -1100], count: 4, width: 250, depth: 230, tiled: true, seed: 34}
+  - {from: [1240, -1620], to: [-1500, -1620], count: 9, width: 270, depth: 230, tiled: true, seed: 35}
+
+fittings:
+  # --- The target house (Ts): gardens south, north and east; a neighbour backs onto the west
+  - {type: villa, name: house, at: [1590, 590]}
+  - {type: block, name: neighbour, at: [1090, 590], size: [280, 780, 148], color: cream, style: terrace}
+  - {type: block, name: second neighbour, at: [1095, 1240], size: [270, 380, 190], color: salmon, style: tiled}
+  - {type: garden_wall, from: [1230, -60], to: [1360, -60], color: dark_stone, bars: 26}
+  - {type: slat_gate, from: [1360, -60], to: [1440, -60], style: open}
+  - {type: garden_wall, from: [1440, -60], to: [2120, -60], color: dark_stone, bars: 26}
+  - {type: garden_wall, from: [1230, -60], to: [1230, 60], color: dark_stone}
+  - {type: garden_wall, from: [1230, 150], to: [1230, 200], color: dark_stone}
+  - {type: garden_wall, from: [1230, 1050], to: [1230, 1240], color: dark_stone}
+  - {type: garden_wall, from: [1230, 1240], to: [1820, 1240], color: dark_stone}
+  - {type: garden_wall, from: [1900, 1240], to: [2120, 1240], color: dark_stone}
+  - {type: garden_wall, from: [2120, -60], to: [2120, 460], color: dark_stone, bars: 26}
+  - {type: slat_gate, from: [2120, 474], to: [2120, 590]}
+  - {type: slat_gate, from: [2120, 604], to: [2120, 756], style: open}
+  - {type: garden_wall, from: [2120, 770], to: [2120, 1240], color: dark_stone, bars: 26}
+  - {type: garden_wall, from: [950, -60], to: [1230, -60], color: white}
+  - {type: garden_wall, from: [950, -60], to: [950, 40], color: white}
+  - {type: garden_wall, from: [950, 150], to: [950, 200], color: white}
+  - {type: bed, at: [1300, 155], angle: 90, size: [70, 50], style: low}
+  - {type: bed, at: [1860, -10], size: [260, 50]}
+  - {type: bed, at: [1420, 1206], size: [300, 44]}
+  # --- The estate gate (CTs start outside it)
+  - {type: gate, at: [-1500, -400], angle: 270, text: TANJUNG MAS RAYA}
+  - {type: garden_wall, from: [-1500, -60], to: [-1500, 90]}
+  - {type: garden_wall, from: [-1500, 330], to: [-1500, 440]}
+  - {type: block, name: offices, at: [-1120, -880], angle: 180, size: [700, 240, 370], color: white, style: shops}
+  - {type: block, name: shops, at: [-1960, -900], angle: 180, size: [820, 240, 300], color: salmon, style: shops}
+  - {type: block, name: station, at: [-2510, -160], angle: 90, size: [900, 120, 190], color: grey}
+  - {type: block, name: offices south, at: [-1500, -1280], angle: 180, size: [1100, 260, 420], color: cream, style: shops}
+  - {type: block, name: flats west, at: [-2860, 600], angle: 90, size: [900, 260, 520], color: white}
+  - {type: block, name: mall annexe, at: [-560, 1870], size: [1500, 360, 520], color: grey}
+  - {type: signwall, text: SOUTHGATE, at: [-1660, 380], size: [34], color: red}
+  # --- Behind the mall wall: the service route above ground
+  - {type: garden_wall, from: [-1500, -60], to: [-1290, -60]}
+  - {type: garden_wall, from: [-1200, -60], to: [745, -60]}
+  - {type: garden_wall, from: [745, -60], to: [745, 50]}
+  - {type: garden_wall, from: [745, 170], to: [745, 770]}
+  - {type: garden_wall, from: [745, 880], to: [745, 1600]}
+  - {type: block, name: mall, at: [-720, 665], size: [800, 670, 420], color: grey}
+  - {type: flats, name: prime tower, at: [530, 530], size: [400, 460, 1500], style: nest} # sniper's window, third floor east
+  - {type: flats, name: elegance tower, at: [375, 1200], size: [450, 400, 1900]}
+  - {type: podium, name: pool deck, at: [65, 495], size: [530, 530, 150]}
+  - {type: steps, name: deck stairs, at: [-60, 40], size: [84, 190, 150]}
+  # Stops at the mall's own wall: jump down to the street from its open end
+  - {type: catwalk, name: tower ledge, from: [330, 266], to: [740, 266], size: [64, 150], style: ledge}
+  # Out of the sniper's window, down, and a jump over the street to the neighbour's flat roof
+  - {type: fire_escape, name: fire escape, at: [730, 395], size: [80, 262, 176]}
+  - {type: shed, name: service shed, at: [1600, 1350], size: [320, 160, 124], color: grey, text: SERVICE, doors: [[e, 0, 64]]}
+  # --- Underground
+  - {type: columns, at: [-620, 280], size: [220, 230, 3, 2, 120, 160]}
+  - {type: plant, at: [500, 390], size: [160]}
+  - {type: plant, at: [690, 340], angle: 90, size: [160]}
+  # --- Painted kerbs
+  - {type: kerb, from: [-1480, -140], to: [750, -140]}
+  - {type: kerb, from: [940, -140], to: [2140, -140]}
+  - {type: kerb, from: [-1890, -330], to: [-735, -330]}
+  - {type: kerb, from: [-1890, -470], to: [-735, -470]}
+  - {type: kerb, from: [-555, -330], to: [755, -330]}
+  - {type: kerb, from: [-555, -470], to: [755, -470]}
+  - {type: kerb, from: [935, -330], to: [2140, -330]}
+  - {type: kerb, from: [935, -470], to: [2140, -470]}
+  - {type: kerb, from: [-1480, -660], to: [-735, -660]}
+  - {type: kerb, from: [-555, -660], to: [305, -660]}
+  - {type: kerb, from: [445, -660], to: [1055, -660]}
+  # --- The avenue of palms
+  - {type: palms, from: [-1330, -400], to: [-790, -400], size: [180, 300]}
+  - {type: palms, from: [-490, -400], to: [700, -400], size: [185, 310]}
+  - {type: palms, from: [1010, -400], to: [2080, -400], size: [185, 300]}
+  - {type: palms, from: [-1120, -100], to: [640, -100], size: [250, 290]}
+  - {type: palms, from: [-480, -700], to: [260, -700], size: [245, 280]}
+
+props:
+  # Outside the gate
+  - {model: models/props/de_tides/vending_cart.mdl, at: [-1690, -20], angle: 90, radius: 62}
+  - {model: models/props/de_tides/vending_cart.mdl, at: [-1720, -695], angle: 0, radius: 62}
+  - {model: models/props/de_tides/patio_table2.mdl, at: [-1600, 40], radius: 46}
+  - {model: models/props/de_inferno/bench_wood.mdl, at: [-1560, -30], angle: 90, radius: 48}
+  - {model: models/props/de_nuke/car_nuke_red.mdl, at: [-2260, 150], angle: 0, radius: 100}
+  - {model: models/props/cs_militia/van.mdl, at: [-2280, -640], angle: 2, radius: 120}
+  # Along the avenue
+  - {model: models/props/de_nuke/car_nuke_black.mdl, at: [-1010, -185], angle: 90, radius: 100}
+  - {model: models/props/cs_militia/van.mdl, at: [-160, -610], angle: 91, radius: 120}
+  - {model: models/props/de_nuke/car_nuke.mdl, at: [180, -190], angle: 88, radius: 100}
+  - {model: models/props/de_train/utility_truck.mdl, at: [560, -600], angle: 1, radius: 100}
+  - {model: models/props/de_nuke/car_nuke_red.mdl, at: [1330, -195], angle: 91, radius: 100}
+  - {model: models/props/cs_militia/van.mdl, at: [1880, -600], angle: 90, radius: 120}
+  # Side streets
+  - {model: models/props/de_nuke/car_nuke.mdl, at: [-690, -960], angle: 1, radius: 100}
+  - {model: models/props/de_nuke/car_nuke_black.mdl, at: [60, -1150], angle: 90, radius: 100}
+  - {model: models/props/cs_militia/van.mdl, at: [820, -1090], angle: 88, radius: 120}
+  - {model: models/props/de_nuke/car_nuke_red.mdl, at: [890, 560], angle: 0, radius: 100}
+  - {model: models/props/de_nuke/car_nuke.mdl, at: [805, 1200], angle: 180, radius: 100}
+  - {model: models/props/de_nuke/car_nuke_black.mdl, at: [2265, 250], angle: 0, radius: 100}
+  - {model: models/props/cs_militia/van.mdl, at: [2190, 1100], angle: 181, radius: 120}
+  - {model: models/props/de_nuke/car_nuke.mdl, at: [1460, 1560], angle: 90, radius: 100}
+  # The family car on the drive
+  - {model: models/props/de_nuke/car_nuke_red.mdl, at: [2050, 370], angle: 0, radius: 100}
+  # Service road and lanes
+  - {model: models/props/de_nuke/truck_nuke.mdl, at: [-560, 230], angle: 90, radius: 160}
+  - {model: models/props/de_nuke/truck_nuke.mdl, at: [-1230, 760], angle: 0, radius: 160}
+  - {model: models/props_junk/trashdumpster02.mdl, at: [-420, 1085], z: 64, radius: 95}
+  - {model: models/props_junk/trashdumpster02.mdl, at: [240, 30], z: 64, angle: 0, radius: 95}
+  - {model: models/props/cs_assault/forklift.mdl, at: [60, 900], angle: 70, radius: 70}
+  - {model: models/props/cs_assault/box_stack1.mdl, at: [540, 830], angle: 90, radius: 60}
+  # Car park, corridor and plant room
+  - {model: models/props/de_nuke/car_nuke.mdl, at: [-760, 435], z: -160, angle: 0, radius: 100}
+  - {model: models/props/de_nuke/car_nuke_black.mdl, at: [-540, 435], z: -160, angle: 181, radius: 100}
+  - {model: models/props/cs_militia/van.mdl, at: [-400, 90], z: -160, angle: 92, radius: 120}
+  - {model: models/props/de_nuke/car_nuke_red.mdl, at: [-700, 60], z: -160, angle: 90, radius: 100}
+  - {model: models/props/cs_office/shelves_metal.mdl, at: [60, 292], z: -160, angle: 270, radius: 30}
+  - {model: models/props/de_train/barrel.mdl, at: [950, 1320], z: -160, radius: 16}
+  # Gardens
+  - {model: models/props/de_inferno/pot_big.mdl, at: [1590, 90], radius: 34}
+  - {model: models/props/de_inferno/potted_plant1.mdl, at: [1410, 165], radius: 26}
+  - {model: models/props/de_inferno/claypot02.mdl, at: [1978, 750], radius: 22}
+  - {model: models/props/de_inferno/claypot01.mdl, at: [2000, 770], radius: 18}
+  - {model: models/props/de_inferno/largebush05.mdl, at: [2040, 60], radius: 50, solid: 0}
+  - {model: models/props/de_inferno/largebush05.mdl, at: [2060, 1020], radius: 50, solid: 0}
+  - {model: models/props/de_inferno/largebush03.mdl, at: [1280, 1160], radius: 50, solid: 0}
+  - {model: models/props/cs_militia/fern01.mdl, at: [1500, 30], z: 30, radius: 40, solid: 0}
+  - {model: models/props/cs_militia/fern01.mdl, at: [1290, -10], z: 30, angle: 50, radius: 40, solid: 0}
+  - {model: models/props/cs_militia/fern01.mdl, at: [2000, 1190], z: 30, angle: 120, radius: 40, solid: 0}
+  - {model: models/props/de_inferno/bench_wood.mdl, at: [1390, 1025], angle: 90, radius: 50}
+  - {model: models/props/de_tides/patio_table.mdl, at: [2010, 130], radius: 44}
+  - {model: models/props/cs_militia/mailbox01.mdl, at: [2105, 450], angle: 0, radius: 12}
+
+tree_lines:
+  # Mango trees in the gardens
+  - {from: [2094, 130], to: [2094, 1080], every: 950, model: models/props/de_inferno/tree_small.mdl, radius: 16}
+  - {from: [1290, 1166], to: [1480, 1166], every: 190, model: models/props/de_inferno/tree_small.mdl, radius: 16}
+  - {from: [1060, 60], to: [1520, 5], every: 460, model: models/props/de_inferno/tree_small.mdl, radius: 16}
+  # Street and mall trees
+  - {from: [-1440, 480], to: [-1440, 1300], every: 270, model: models/props/de_inferno/tree_small.mdl, radius: 16}
+  - {from: [-1000, 1300], to: [0, 1300], every: 330, model: models/props/de_inferno/tree_small.mdl, radius: 16}
+  - {from: [-1720, 360], to: [-1560, 300], every: 170, model: models/props/de_inferno/tree_small.mdl, radius: 16}
+  - {from: [0, -1010], to: [900, -1010], every: 450, model: models/props/de_inferno/tree_small.mdl, radius: 16}
+
+fence:                       # the edge of the map: the estate's own boundary wall
+  style: wall
+  height: 130
+  bars: 36
+  points: [[-2400, -760], [-2400, 440], [-1510, 440], [-1510, 1610], [2330, 1610], [2330, -690], [1240, -690], [1240, -1210], [-745, -1210],
+    [-745, -690], [-1510, -690], [-1510, -760], [-2400, -760]]
+
+hostages:
+  - {name: study, at: [[1350, 300, 8], [1400, 240, 8]], facing: 90}
+  - {name: upstairs, at: [[1730, 820, 148], [1790, 870, 148]], facing: 200}
+
+rescue: {at: [-1880, -400], size: [460, 420]}
+
+spawns:                      # "size" is the buy zone
+  t:  {at: [1600, 600], groups: [[1770, 310], [1740, 1090]], rows: 2, cols: 4, spacing: 64, facing: 180, size: [900, 1120]}
+  ct: {at: [-1880, -400], rows: 4, cols: 4, spacing: 84, facing: 0, size: [640, 560]}
