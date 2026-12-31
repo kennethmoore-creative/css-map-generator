@@ -15,7 +15,7 @@ without <- function(...) {
   }))
   level_report(shut, cfg$goals[hostage])
 }
-tunnels <- c(1000, 1290, 1040, 1410, -160, -40) # past the last way back up
+tunnels <- c(1000, 1550, 1040, 1670, -160, -40) # past the last way back up
 avenue <- c(740, -745, 760, -60, 0, 128)        # all lanes, level with the first side street
 yard <- c(735, -60, 755, 1610, 0, 128)          # the gate in the mall's east wall
 ledge <- c(700, 230, 735, 300, 150, 260)        # on the tower ledge, before anyone can jump down
@@ -44,7 +44,7 @@ test_that("the house is as big indoors as the one in cs_militia (about 695 squar
     xy <- pmin(pmax(b$xy, rep(c(1234, 204), each = nrow(b$xy))), rep(c(1946, 976), each = nrow(b$xy)))
     prod(apply(xy, 2, function(v) diff(range(v))))
   }, 0)) / 39.37^2
-  expect_gt(slab(8) + slab(148), 640) # without the stairwells
+  expect_gt(slab(8) + slab(148), 595) # without the stairwells and the overlook
 })
 
 test_that("the main stairs climb north, turn on a landing and go west to the upper floor", {
@@ -58,12 +58,93 @@ test_that("the main stairs climb north, turn on a landing and go west to the upp
 
 test_that("the house can be stormed by street, by tunnel and over the roofs", {
   only_tunnel <- without(avenue, yard, ledge, escape, back_street, alley)
-  expect_true(all(only_tunnel$ct < 30))
+  expect_true(all(only_tunnel$ct < 34))
   expect_true(all(without(avenue, yard, escape, back_street, alley, tunnels)$ct < 26)) # jumping off the tower ledge
   expect_true(all(without(avenue, yard, ledge, back_street, alley, tunnels)$ct < 30)) # dropping off the fire escape
   expect_true(all(without(avenue, tunnels, ledge, escape, back_street, alley)$ct < 26)) # behind the mall wall
   expect_true(all(without(avenue, yard, ledge, escape, tunnels)$ct < 26))               # the back street
   expect_true(all(is.infinite(without(avenue, yard, ledge, escape, back_street, alley, tunnels)$ct)))
+})
+
+test_that("every outside doorway has a real door that fits it", {
+  doors <- Filter(function(p) !is.null(p$door), cfg$props)
+  expect_length(doors, 8) # a pair at the front, back, east, two balconies, roof, service building
+  vmf <- layout_to_vmf(cfg)
+  expect_equal(lengths(regmatches(vmf, gregexpr("\"prop_door_rotating\"", vmf, fixed = TRUE))), 8)
+  near <- Filter(function(b) b$name %in% c("house", "service shed"), cfg$blocks)
+  for (d in doors) {
+    a <- d$angle * pi / 180; along <- c(-sin(a), cos(a)); foot <- d$at[3] - 54
+    probe <- function(t, z) { p <- d$at[1:2] + along * t; any(vapply(near, function(b) min(b$xy[, 1]) <= p[1] && max(b$xy[, 1]) >= p[1] && min(b$xy[, 2]) <= p[2] && max(b$xy[, 2]) >= p[2] && b$z0 < z && b$z1 > z, NA)) }
+    for (t in c(3, 23, 45)) for (z in foot + c(4, 54, 104)) expect_false(probe(t, z))
+    expect_true(probe(-3, foot + 54)); expect_true(probe(23, foot + 112)) # wall beside the hinge and above
+    expect_equal(max(vapply(near, function(b) { p <- d$at[1:2] + along * 23; if (min(b$xy[, 1]) <= p[1] && max(b$xy[, 1]) >= p[1] && min(b$xy[, 2]) <= p[2] && max(b$xy[, 2]) >= p[2] && b$z1 <= foot + 1) b$z1 else cfg$land_level }, 0)), foot)
+  }
+})
+
+# The walking map the game makes for hostages climbs up to 64 and drops up to 200. In the first
+# versions that sent them through windows and over railings, where they got stuck.
+test_that("hostages are led out by the stairs and doors, or over the neighbour's roof, never a window or a railing", {
+  on_foot <- cfg; on_foot$blocks <- Filter(function(b) b$kind != "ladder", cfg$blocks) # hostages don't climb ladders
+  nav <- walk_levels(on_foot, climb = 64, drop = 200)
+  at <- nav$xy[nav$spots$cell, ]; z <- nav$spots$z - cfg$land_level
+  weights <- nav$length
+  to <- list(rescue = c(-1880, -400), front = c(1700, 100), back = c(1740, 1130), service = c(1800, 1610))
+  for (h in cfg$hostages) for (p in h$at) for (t in names(to)) {
+    from <- level_spot(nav, p); goal <- level_spot(nav, c(to[[t]], cfg$land_level))
+    way <- as.integer(igraph::shortest_paths(nav$graph, from, goal, mode = "out", weights = weights)$vpath[[1]])
+    expect_gt(length(way), 5)
+    home <- way[at[way, 1] > 1225 & at[way, 1] < 2115 & at[way, 2] > 195 & at[way, 2] < 985]
+    expect_lte(max(abs(diff(z[home]))), 18) # steps only: no hopping over or down from anything
+    first <- which(at[way, 1] < 1230 | at[way, 1] > 1950 | at[way, 2] < 200 | at[way, 2] > 980)[1]
+    out <- way[first]
+    if (max(z[home]) < 160) {
+      expect_lt(z[out], 10)
+    } else { # Ken likes them led out by the roof: through the gap at the ladder, then off the neighbour's roof
+      expect_equal(unname(z[out]), 288)
+      expect_true(at[out, 2] > 727 && at[out, 2] < 783)
+      rest <- z[way[first:length(way)]]
+      expect_equal(unname(rest[which(abs(diff(rest)) > 18)]), c(288, 148)) # just two drops
+      expect_lte(max(diff(rest)), 18)
+    }
+  }
+})
+
+test_that("the overlook is open to the study, and both sniper windows see into the courtyard", {
+  L <- cfg$land_level
+  expect_true(in_view(cfg, c(1390, 460, L + 148 + 62), matrix(c(1390, 250, L + 40), 1)))
+  spots <- as.matrix(expand.grid(seq(1470, 2090, 40), seq(1120, 1480, 40), L + 50))
+  for (x in c(1496, 1760)) {
+    near <- cbind(x, seq(1110, 1180, 10), L + 50) # people coming in close to the back of the house
+    expect_true(all(in_view(cfg, c(x, 966, L + 148 + 64), near)))
+    share <- mean(in_view(cfg, c(x, 966, L + 148 + 64), spots))
+    expect_gt(share, 0.25); expect_lt(share, 0.9) # the carport hides some of it
+  }
+})
+
+test_that("the study hostages can't be seen through its windows, from the street or the neighbour's roof", {
+  L <- cfg$land_level
+  study <- do.call(rbind, cfg$hostages[[1]]$at)
+  body <- do.call(rbind, lapply(c(8, 36, 62), function(z) do.call(rbind, lapply(c(-12, 0, 12), function(d) cbind(study[, 1] + d, study[, 2], L + z)))))
+  street <- expand.grid(x = seq(1240, 1520, 20), y = seq(-40, 180, 20), z = c(46, 64))
+  roof <- expand.grid(x = c(1100, 1160, 1214), y = seq(210, 440, 20), z = 148 + c(46, 64))
+  eyes <- as.matrix(rbind(street, roof))
+  for (i in seq_len(nrow(eyes))) expect_false(any(in_view(cfg, c(eyes[i, 1:2], L + eyes[i, 3]), body)))
+})
+
+test_that("a player can use both study hostages from one spot, on the way in", {
+  people <- do.call(rbind, cfg$hostages[[1]]$at)
+  spot <- c(mean(people[, 1]), 292)
+  expect_true(all(sqrt((people[, 1] - spot[1])^2 + (people[, 2] - spot[2])^2) < 65)) # the game reaches about 80
+  expect_gt(abs(diff(people[, 1])), 36) # side by side, not one behind the other
+  eye <- c(spot, cfg$land_level + 8 + 64)
+  expect_true(all(in_view(cfg, eye, people + rep(c(0, 0, 40), each = 2))))
+})
+
+test_that("the roof ladder comes up through an open gap in the parapet", {
+  L <- cfg$land_level
+  gap <- Filter(function(b) b$kind != "ladder" && min(b$xy[, 1]) < 1250 && max(b$xy[, 1]) > 1214 && min(b$xy[, 2]) < 782 && max(b$xy[, 2]) > 728 && b$z1 > L + 290 && b$z0 < L + 360, cfg$blocks)
+  expect_length(gap, 0)
+  expect_true(any(vapply(cfg$blocks, function(b) b$kind == "ladder" && max(b$xy[, 1]) <= 1231 && min(b$xy[, 2]) > 728 && max(b$xy[, 2]) < 782 && b$z1 >= L + 288, NA)))
 })
 
 test_that("nothing bridges the street between the mall and the houses", {
@@ -83,11 +164,11 @@ test_that("the sniper's window opens onto a fire escape, a jump away from the ne
 })
 
 test_that("the back gate stands east of the back door, and the service building has one door, to the east", {
-  gate <- function(x) !any(vapply(cfg$blocks, function(b) b$low < 40 && b$high > 40 && min(b$xy[, 1]) < x && max(b$xy[, 1]) > x && min(b$xy[, 2]) < 1240 && max(b$xy[, 2]) > 1240, NA))
-  expect_true(gate(1860)); expect_false(gate(1740))
+  gate <- function(x) !any(vapply(cfg$blocks, function(b) b$low < 40 && b$high > 40 && min(b$xy[, 1]) < x && max(b$xy[, 1]) > x && min(b$xy[, 2]) < 1500 && max(b$xy[, 2]) > 1500, NA))
+  expect_true(gate(1980)); expect_false(gate(1740))
   shed <- Filter(function(b) b$name == "service shed" && b$low < 40 && b$high > 60, cfg$blocks)
   shut <- function(x, y) any(vapply(shed, function(b) min(b$xy[, 1]) < x && max(b$xy[, 1]) > x && min(b$xy[, 2]) < y && max(b$xy[, 2]) > y, NA))
-  expect_true(shut(1718, 1274)); expect_false(shut(1756, 1350))
+  expect_true(shut(1718, 1534)); expect_false(shut(1756, 1610))
 })
 
 test_that("the sniper's window sees some of the house but not the hostages, the ground floor or the start", {

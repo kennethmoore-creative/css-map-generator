@@ -224,7 +224,8 @@ are in `config/wyndham_harbour.yaml`.
 - [x] Pier has one row of parking and a clear lane each way
 - [x] Handrails along the marina and a ladder to the apartment roof (Ken's requests)
 - [x] Ken has played it: "excellent"
-- [x] Waist-high cover on the sniper roofs, and the cafe open again
+- [x] Waist-high parapets with breakable glass panels on the sniper roofs, taller blocks on the breakwaters, and the cafe open again
+- [x] Big vehicles and yachts block ground-level views across the marina; two house roofs to climb (Ken's marked-up plan)
 
 ### Progress: Tanjung Mas (`cs_tanjungmas`)
 
@@ -238,7 +239,11 @@ Ts hold hostages. Built 30 Dec 2026. Settings are in `config/tanjung_mas.yaml`.
 - [x] One sniper's window in a mall tower, with a limited view of the house
 - [x] Ken has looked round it and sent changes
 - [x] See-through strips closed underground and round the stairs; house furnished more fully
-- [ ] Ken is happy with how it plays
+- [x] Real doors, small windows, overlook, three carports, covered seating and a north courtyard, from Ken's labels
+- [x] Hostages no longer sent through windows or over railings (checked by a test)
+- [x] Ken played it and called it an amazing job, with three small notes
+- [x] Gap in the roof parapet (hostages can leave that way), lower sniper windows, study hostages out of sight
+- [ ] Ken has played that last round
 
 ## Stage 3: Make it fun to play
 

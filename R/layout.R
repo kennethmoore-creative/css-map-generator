@@ -196,6 +196,12 @@ layout_to_vmf <- function(cfg) {
       origin = paste(sp$x[i], sp$y[i], if (is.null(sp$z)) 8 else sp$z[i]), angles = paste(0, sp$facing[i], 0)))
   }
   for (p in cfg$props) {
+    if (!is.null(p$door)) { # stays open once opened, so a hostage never finds it shut again
+      ents <- c(ents, entity(id, "prop_door_rotating", model = p$model, origin = paste(p$at, collapse = " "), angles = paste(0, p$angle, 0),
+        targetname = p$door, if (!is.null(p$slave)) c(slavename = p$slave), skin = p$skin, hardware = 1, spawnflags = 8192, spawnpos = 0,
+        returndelay = -1, speed = 100, distance = 90, axis = paste(rep(paste(p$at, collapse = " "), 2), collapse = ", ")))
+      next
+    }
     glass <- unname(vehicle_glass[p$model])
     if (p$model %in% standing_models) {
       ents <- c(ents, entity(id, "prop_dynamic_override", model = p$model, origin = paste(p$at, collapse = " "), angles = paste(0, p$angle, 0),

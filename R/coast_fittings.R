@@ -5,13 +5,13 @@
 draw_coast <- function(k, f) {
   set.seed(if (is.null(f$seed)) round(sum(abs(k$point(0, 0)) * c(3, 7))) else f$seed,
            kind = "Mersenne-Twister", normal.kind = "Inversion", sample.kind = "Rejection")
-  draw <- list(apartments = coast_apartments, hall = coast_hall, terrace = coast_terrace, jetty = coast_jetty, gangway = coast_gangway, ramp = coast_ramp,
+  draw <- list(apartments = coast_apartments, hall = coast_hall, terrace = coast_terrace, jetty = coast_jetty, boat = coast_yacht, gangway = coast_gangway, ramp = coast_ramp,
                bridge = coast_bridge, trailer = coast_trailer, bed = coast_bed, island = coast_island, green = coast_green,
                windmill = coast_windmill, lighthouse = coast_lighthouse, ship = coast_ship, pump = coast_pump, shelter = coast_shelter,
                signwall = coast_signwall, court = coast_court, tower = coast_tower, line = coast_line,
                villa = estate_villa, gate = estate_gate, flats = estate_tower, block = estate_block, garden_wall = estate_wall_line,
                slat_gate = estate_slat_gate, kerb = estate_kerb, palms = estate_palms, catwalk = estate_catwalk, fire_escape = estate_fire_escape, steps = estate_steps,
-               podium = estate_podium, shed = estate_shed, columns = estate_columns, plant = estate_plant)[[f$type]]
+               podium = estate_podium, shed = estate_shed, carport = estate_carport, columns = estate_columns, plant = estate_plant)[[f$type]]
   if (is.null(draw)) draw_fitting(k, f) else draw(k, f)
 }
 
@@ -58,13 +58,7 @@ coast_apartments <- function(k, f) {
     for (s in c(-16, 14)) k$box(min(d1 * w, x + d1), y + s, max(d1 * w, x + d1), y + s + 2, l[[3]], top + 12, m$beam)
   }
   if (length(f$ladders)) k$goal("roof", 0, 0, top + 12)
-  # Low walls near the edge of the roof: hide a ducking player, shoot over them standing
-  side_check(f$cover, 1)
-  for (o in f$cover) {
-    a <- o[[2]] - o[[3]] / 2; b <- o[[2]] + o[[3]] / 2; z <- top + 12
-    switch(o[[1]], n = k$box(a, d - 8, b, d + 2, z, z + 46, m$stone, m$kerb), s = k$box(a, -d - 2, b, -d + 8, z, z + 46, m$stone, m$kerb),
-           e = k$box(w - 8, a, w + 2, b, z, z + 46, m$stone, m$kerb), w = k$box(-w - 2, a, -w + 8, b, z, z + 46, m$stone, m$kerb))
-  }
+  if (!is.null(f$parapet)) coast_parapet(k, f$parapet, w, d, top + 12, m[[if (is.null(f$color)) "white" else f$color]])
   bays <- max(1, floor(2 * w / 130))
   for (i in seq_len(n)) {
     z <- (i - 1) * 118
@@ -80,6 +74,45 @@ coast_apartments <- function(k, f) {
         }
       }
     }
+  }
+}
+
+# A parapet all round a roof, in the building's own colour under a thin coping: hides a ducking
+# player, a standing one shoots over it. Slim posts frame the breaks, which are either open or
+# glazed under a slim top rail: one shot clears the view. Both are lists of [side, position along it, width].
+coast_parapet <- function(k, p, w, d, z, wall) {
+  m <- k$m
+  side_check(p$open, 1); side_check(p$glass, 1)
+  for (s in c("n", "s", "e", "w")) {
+    flat <- s %in% c("n", "s"); dir <- if (s %in% c("n", "e")) 1 else -1
+    edge <- if (flat) d else w; half <- if (flat) w + 5 else d - 5 # the long sides take the corners
+    # a to b along the side, in and out across it (0 = the face of the building)
+    bar <- function(a, b, i, o, z0, z1, mat) if (b - a > 0.5) {
+      e <- sort(dir * (edge + c(i, o)))
+      if (flat) k$box(a, e[1], b, e[2], z + z0, z + z1, mat) else k$box(e[1], a, e[2], b, z + z0, z + z1, mat)
+    }
+    holes <- c(lapply(p$open, c, FALSE), lapply(p$glass, c, TRUE))
+    holes <- Filter(function(o) o[[1]] == s, holes)
+    holes <- holes[order(vapply(holes, `[[`, 0, 2))]
+    at <- -half
+    solid <- function(a, b, post_a, post_b) {
+      if (b - a < 12) return()
+      bar(a + if (post_a) 8 else 0, b - if (post_b) 8 else 0, -4, 4, 0, 42, wall)
+      bar(a + if (post_a) 8 else 0, b - if (post_b) 8 else 0, -5, 5, 42, 46, m$frame)
+      if (post_a) bar(a, a + 8, -5, 5, 0, 46, m$frame)
+      if (post_b) bar(b - 8, b, -5, 5, 0, 46, m$frame)
+    }
+    for (o in holes) {
+      a <- max(-half, o[[2]] - o[[3]] / 2); b <- min(half, o[[2]] + o[[3]] / 2)
+      solid(at, a, at > -half, TRUE)
+      if (o[[4]]) {
+        bar(a, b, -1.5, 1.5, 44, 46, m$frame)
+        e <- sort(dir * (edge + c(-0.5, 0.5)))
+        if (flat) k$pane(a, e[1], b, e[2], z, z + 44) else k$pane(e[1], a, e[2], b, z, z + 44)
+      }
+      at <- b
+    }
+    solid(at, half, at > -half, FALSE)
   }
 }
 
@@ -137,7 +170,7 @@ coast_hall <- function(k, f) {
   }
 }
 
-# A raised terrace with a glass balustrade. size = width, depth, height;
+# A raised terrace with a glass balustrade, or none with style = open. size = width, depth, height;
 # doors = flights of steps up to it: side, position along that side, width
 coast_terrace <- function(k, f) {
   m <- k$m; w <- f$size[[1]] / 2; d <- f$size[[2]] / 2; h <- f$size[[3]]; n <- ceiling(h / 15) - 1
@@ -156,7 +189,7 @@ coast_terrace <- function(k, f) {
     here <- Filter(function(o) o[[1]] == s, f$doors)
     for (o in c(here[order(vapply(here, `[[`, 0, 2))], list(NULL))) {
       stop <- if (is.null(o)) end else o[[2]] - o[[3]] / 2
-      put(x, stop, -5, -3, h, h + 32, m$rail); put(x, stop, -6, -2, h + 32, h + 36, m$frame)
+      if (!identical(f$style, "open")) { put(x, stop, -5, -3, h, h + 32, m$rail); put(x, stop, -6, -2, h + 32, h + 36, m$frame) }
       if (is.null(o)) next
       x <- o[[2]] + o[[3]] / 2
       for (i in seq_len(n)) put(stop, x, 3 + 16 * (i - 1), 3 + 16 * i, 0, h * (n + 1 - i) / (n + 1), m$stone)
@@ -192,7 +225,34 @@ moored <- function(k, x, y, s, z = 0, long = 186) {
   }
 }
 
-# Floating jetty running out along x, with boats and short fingers. boats = both, left, right or none
+# A big motor yacht, moored stern to a jetty: x runs from the jetty to the bow. size = length, beam.
+# Tall enough that nobody standing on land (eyes 128 above the water) sees over its cabins.
+coast_yacht <- function(k, f) {
+  m <- k$m; l <- f$size[[1]]; b <- f$size[[2]] / 2
+  trim <- m[[if (is.null(f$color)) "navy" else f$color]]
+  hull <- function(b, bow, z0, z1, mat) k$panel(rbind(c(84, -b), c(l * 0.6, -b), c(l * 0.85, -b * 0.6), c(bow, -5), c(bow, 5), c(l * 0.85, b * 0.6), c(l * 0.6, b), c(84, b)), z0, z1, mat)
+  # A cabin with a band of dark windows and a roof that overhangs it
+  cabin <- function(x0, x1, y, z0, z1) {
+    k$box(x0, -y, x1, y, z0, z1, m$white)
+    k$box(x0 - 1, -y - 1, x1 + 1, y + 1, z0 + (z1 - z0) * 0.4, z1 - 8, m$window, fit = TRUE)
+    k$box(x0 - 16, -y - 7, x1 + 10, y + 7, z1, z1 + 5, m$white)
+  }
+  hull(b - 4, l - 14, -30, 18, trim); hull(b, l, 18, 50, m$white)
+  k$deck(0, -b + 10, 20, b - 10, 14, 20, m$deck) # swimming platform, then the cockpit
+  k$box(20, -b + 4, 84, b - 4, -30, 28, trim); k$deck(20, -b + 4, 84, b - 4, 28, 34, m$deck)
+  for (s in c(-1, 1)) k$box(20, min(s * b, s * (b - 6)), 84, max(s * b, s * (b - 6)), 28, 58, m$white)
+  cabin(l * 0.24, l * 0.66, b - 18, 50, 112)
+  cabin(l * 0.27, l * 0.56, b - 26, 117, 168)
+  for (s in c(-1, 1)) { # rail along the foredeck, and a mast
+    k$slope(c(l * 0.67, s * (b * 0.86)), c(l * 0.96, s * 9), 2, 74, 78, 3, m$frame)
+    for (t in c(0.02, 0.5, 0.98)) { x <- l * (0.67 + 0.29 * t); y <- s * (b * 0.86 + (9 - b * 0.86) * t); k$box(x - 1, y - 1, x + 1, y + 1, 50, 72, m$frame) }
+  }
+  k$box(l * 0.4 - 3, -3, l * 0.4 + 3, 3, 173, 226, m$white); k$box(l * 0.4 - 6, -24, l * 0.4 + 6, 24, 200, 205, m$white)
+  k$goal("cockpit", 52, 0, 34)
+}
+
+# Floating jetty running out along x, with boats and short fingers. boats = both, left, right or none;
+# skip = berths left empty on the left
 coast_jetty <- function(k, f) {
   m <- k$m; len <- f$length
   k$deck(0, -40, len, 40, 14, 16, m$deck)
@@ -208,7 +268,7 @@ coast_jetty <- function(k, f) {
     x <- 40 + (i - 0.5) * (len - 80) / n
     e <- sort(s * c(40, 170))
     if (i %% 2 == 1) k$deck(x - 14 - 52, e[1], x + 14 - 52, e[2], 10, 14, m$deck)
-    if (runif(1) < 0.8) moored(k, x + 8, s * 144, s)
+    if (runif(1) < 0.8 && !(s == 1 && i %in% unlist(f$skip))) moored(k, x + 8, s * 144, s)
   }
 }
 

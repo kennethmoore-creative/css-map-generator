@@ -68,15 +68,40 @@ test_that("the same config gives the same map, from stock parts, with no invisib
 
 test_that("cars on the pier are parked in the bays, clear of both lanes and the gangways", {
   a <- cfg$frames$pier$angle * pi / 180
-  cars <- Filter(function(p) grepl("car_nuke|van", p$model), cfg$props)
+  cars <- Filter(function(p) grepl("car_nuke|truck_nuke|van", p$model), cfg$props)
   at <- t(vapply(cars, function(p) p$at[1:2], c(0, 0)))
   at <- sweep(at, 2, unlist(cfg$middle), "+")
   at <- sweep(at, 2, unlist(cfg$frames$pier$at)) %*% rbind(c(cos(a), -sin(a)), c(sin(a), cos(a))) # along, across
   on <- at[at[, 1] > 0 & at[, 1] < 2230 & abs(at[, 2]) < 270, , drop = FALSE]
   expect_gt(nrow(on), 5)
   expect_true(all(on[, 2] < -150))
+  model <- vapply(cars, `[[`, "", "model")[at[, 1] > 0 & at[, 1] < 2230 & abs(at[, 2]) < 270]
+  half <- ifelse(grepl("truck", model), 164, ifelse(grepl("van", model), 116, 42)) # the large ones are parked lengthways
   gangways <- c(450, 1000, 1550)
-  expect_true(all(abs(outer(on[, 1], gangways, "-")) > 46 + 42))
+  expect_true(all(abs(outer(on[, 1], gangways, "-")) > 38 + half)) # most of each 92-wide mouth stays open
+  expect_equal(sum(half > 100), 3)
+  big <- Filter(function(p) grepl("truck_nuke|van", p$model) && p$radius >= 120 && p$at[1] > on_map(cbind(250, 0))[1] && p$at[1] < on_map(cbind(1000, 0))[1], cars)
+  heading <- vapply(big, function(p) (p$angle + if (grepl("truck", p$model)) -90 else 90) %% 360, 0) # the truck's front is at -y, the van's at +y
+  expect_equal(heading, rep(130, 3)) # north, towards the plaza
+})
+
+test_that("big yachts stand between the shores, too tall to see over", {
+  yachts <- Filter(function(b) b$name == "boat" && b$high > 100, cfg$blocks)
+  expect_gte(length(yachts), 3)
+  for (u in c(-602, -994, -1386)) expect_false(in_view(cfg, c(on_map(pier(cbind(1750, u - 90))), cfg$land_level + 64), matrix(c(on_map(pier(cbind(1750, u + 90))), cfg$land_level + 64), 1)))
+})
+
+test_that("two houses have flat roofs to climb: one by a ladder, one from a parked car", {
+  r <- climb_report(cfg)
+  expect_true(r$reachable[r$place == "house roof by its ladder"])
+  car <- Filter(function(p) sqrt(sum((p$at[1:2] - on_map(cbind(-937, -1388)))^2)) < 5, cfg$props)[[1]]
+  house <- Filter(function(b) b$kind == "building" && b$name == "house" && b$low < 0 && abs(min(b$xy[, 1]) - on_map(cbind(-1040, 0))[1]) < 5 && abs(min(b$xy[, 2]) - on_map(cbind(0, -1338))[2]) < 5, cfg$blocks)
+  expect_length(house, 1)
+  expect_lt(house[[1]]$high - 62, 56)                                                # car roof to house roof: a crouched jump
+  expect_lt(min(house[[1]]$xy[, 2]) - (car$at[2] + 42), 16)                          # and hardly any gap
+  spawns <- cfg$spawn_points[cfg$spawn_points$team == "t", ]
+  for (x in c(-1500, -1400, -1300, -1260)) for (y in c(-960, -900))
+    expect_false(any(in_view(cfg, c(on_map(cbind(x, y)), cfg$land_level + 116 + 64), cbind(spawns$x, spawns$y, cfg$land_level + 56))))
 })
 
 test_that("a rail runs along the marina, low enough to jump, open only at the gangways", {
@@ -106,10 +131,47 @@ test_that("every room can be walked into, and the cafe has its upper floors on t
   expect_equal(max(vapply(cafe, `[[`, 0, "high")), 366, tolerance = 0.05)
 })
 
-test_that("the lookout roof has low cover you can duck behind", {
+test_that("the roofs have a parapet in the building's colour you can duck behind, open at the ladders", {
   low <- Filter(function(b) b$name %in% c("lookout", "apartments") && b$low == 484, cfg$blocks)
-  expect_equal(length(low), 12)
-  expect_true(all(vapply(low, `[[`, 0, "high") - 484 == 46)) # ducking is 45, standing eyes 64
+  walls <- Filter(function(b) b$high - 484 == 42, low)
+  expect_gt(length(walls), 10)
+  expect_true(all(vapply(walls, function(b) b$side, "") %in% c(cfg$materials$grey, cfg$materials$white)))
+  expect_equal(max(vapply(cfg$blocks, function(b) if (b$name %in% c("lookout", "apartments") && b$low >= 484) b$high - 484 else 0, 0)), 46) # ducking is 45, standing eyes 64
+  # Breaks are breakable glass with nothing but a slim top rail in the way of a crouched sniper
+  panes <- Filter(function(b) b$kind == "pane" && b$name %in% c("lookout", "apartments"), cfg$blocks)
+  expect_length(panes, 5)
+  for (p in panes) {
+    p0 <- colMeans(p$xy)
+    over <- Filter(function(b) b$z0 >= p$z0 - 0.1 && b$kind != "pane" && min(b$xy[, 1]) < p0[1] && max(b$xy[, 1]) > p0[1] && min(b$xy[, 2]) < p0[2] && max(b$xy[, 2]) > p0[2], cfg$blocks)
+    expect_length(over, 1); expect_equal(over[[1]]$z1 - over[[1]]$z0, 2); expect_equal(over[[1]]$z0, p$z1)
+  }
+  expect_true(grepl("\"func_breakable\"", layout_to_vmf(cfg), fixed = TRUE))
+})
+
+test_that("both breakwaters have blocks to hide behind on the marina side, and a clear path", {
+  blocks <- Filter(function(b) b$name == "barrier", cfg$blocks)
+  expect_gt(length(blocks), 12)
+  expect_true(all(vapply(blocks, `[[`, 0, "high") == 58)) # hides a ducking player, a standing one shoots over
+  shape <- function(xy) sf::st_polygon(list(rbind(xy, xy[1, ])))
+  path <- sf::st_buffer(sf::st_sfc(sf::st_linestring(on_map(rbind(c(2000, -1800), c(700, -2900), c(765, -2965), c(765, -3463), c(1050, -3420), c(1420, -2960)))),
+                                   sf::st_linestring(on_map(rbind(c(765, -3463), c(650, -3480), c(-400, -3150))))), 45)
+  solid <- Filter(function(b) b$low < 70 && b$high > 18 && b$name %in% c("barrier", "wall"), cfg$blocks)
+  expect_false(any(lengths(sf::st_intersects(sf::st_sfc(lapply(solid, function(b) shape(b$xy))), path)) > 0))
+})
+
+test_that("side fences between the houses can be jumped with a crouch", {
+  row <- Filter(function(b) b$name == "house" && identical(b$side, cfg$materials$timber) && b$low <= 0 && b$high < 100, cfg$blocks)
+  expect_equal(length(row), 7)
+  expect_true(all(vapply(row, `[[`, 0, "high") <= 50))
+})
+
+test_that("nothing stops a diner walking from the terrace to the sea", {
+  terrace <- Filter(function(b) b$name == "restaurant terrace", cfg$blocks)
+  expect_lte(max(vapply(terrace, `[[`, 0, "high")), 60) # no rail
+  expect_true({ r <- climb_report(cfg); r$reachable[r$place == "raised lawn"] })
+  tables <- Filter(function(p) grepl("patio_table", p$model), cfg$props)
+  near <- vapply(tables, function(p) sqrt(sum((p$at[1:2] - on_map(pier(cbind(1562, 568))))^2)), 0)
+  expect_true(all(near > 600)) # no umbrellas round the restaurant
 })
 
 test_that("the lookout roof is reached by its ladder and no other way", {

@@ -113,6 +113,9 @@ shores:                      # drawn with the land on the left
   - {style: quay, frame: pier, points: [[0, -270], [2230, -270], [2365, -234], [2464, -135], [2500, 0], [2490, 80]]}
   - {style: rocks, frame: pier, points: [[2470, 110], [2365, 234], [2230, 270], [2040, 440], [1900, 800], [1750, 900], [1300, 900], [1180, 760],
       [1050, 800], [520, 830], [430, 860], [300, 1000], [-150, 1000]], seed: 2}
+  # Behind the restaurant the ground stays up at terrace level right to the rocks, with no rail
+  - {style: rocks, frame: pier, raise: 60, points: [[1870, 820], [1750, 900], [1300, 900], [1254, 846]], seed: 9,
+     lawn: [[1254, 815], [1870, 815], [1870, 820], [1750, 900], [1300, 900], [1254, 846]]}
   - {style: rocks, points: [[920, 1008], [800, 1250], [820, 1500]], seed: 3}
   - {style: ridge, points: [[800, 1575], [1470, 1060]], seed: 4}
   - {style: ridge, points: [[1465, 2432], [2090, 1950]], seed: 5}
@@ -135,14 +138,21 @@ railings:                    # along the marina: jump over them, but nobody walk
   - {points: [[929, -2582], [639, -2827], [761, -2973], [1372, -2456]]}
   - {points: [[1494, -3020], [1346, -2900], [999, -3332], [658, -3383], [209, -3242]]}
 
-house_rows:                  # houses stand to the left of from -> to, facing it. skip = an open lane
-  - {from: [-1250, -2250], to: [-1250, 560], count: 9, width: 250, depth: 270, skip: [4, 7], open: [2], seed: 11}
-  - {from: [-1040, -330], to: [-1040, -1390], count: 3, width: 250, depth: 230, open: [2], seed: 12}
-  - {from: [-1560, 1470], to: [-1020, 1470], count: 2, width: 236, depth: 230, seed: 13}
-  - {from: [-800, 1470], to: [-520, 1470], count: 1, width: 240, depth: 220, seed: 14}
-  - {from: [-330, 1490], to: [700, 2274], count: 4, width: 240, depth: 210, skip: [3], seed: 15}
-  - {from: [300, 2558], to: [-740, 1766], count: 4, width: 240, depth: 200, skip: [3], seed: 16}
-  - {from: [760, 2065], to: [-140, 1380], count: 3, width: 250, depth: 230, skip: [2], seed: 17}
+barriers:                    # blocks to duck behind along both breakwaters, on the side facing the marina
+  - {points: [[1883, -1775], [929, -2582], [639, -2827]], length: 96, gap: 90, height: 58}
+  # the south breakwater, leaving the foot of the bridge open
+  - {points: [[1346, -2900], [999, -3332]], length: 96, gap: 90, height: 58}
+  - {points: [[640, -3377], [209, -3242], [-372, -3059]], length: 96, gap: 90, height: 58}
+
+house_rows:                  # houses stand to the left of from -> to, facing it. skip = an open lane.
+                             # fence = height of the side fences: 50 can be jumped with a crouch
+  - {from: [-1250, -2250], to: [-1250, 560], count: 9, width: 250, depth: 270, skip: [4, 7], open: [2], seed: 11, fence: 50, ladders: [[5, 224]]}
+  - {from: [-1040, -330], to: [-1040, -1390], count: 3, width: 250, depth: 230, open: [2], seed: 12, fence: 50}
+  - {from: [-1560, 1470], to: [-1020, 1470], count: 2, width: 236, depth: 230, seed: 13, fence: 50}
+  - {from: [-800, 1470], to: [-520, 1470], count: 1, width: 240, depth: 220, seed: 14, fence: 50}
+  - {from: [-330, 1490], to: [700, 2274], count: 4, width: 240, depth: 210, skip: [3], seed: 15, fence: 50}
+  - {from: [300, 2558], to: [-740, 1766], count: 4, width: 240, depth: 200, skip: [3], seed: 16, fence: 50}
+  - {from: [760, 2065], to: [-140, 1380], count: 3, width: 250, depth: 230, skip: [2], seed: 17, fence: 50}
 
 fittings:
   # --- Apartments either side of Quay Boulevard. The south block wraps a courtyard you can cross
@@ -153,11 +163,11 @@ fittings:
   - {type: counter, at: [-330, 960], angle: -9.3, size: [110, 70], color: red}
   # Ladder to the roof from the street, and a short one back up from the lower roof over the archway
   - {type: apartments, name: lookout, at: [-775, 416], angle: -9.3, size: [180, 140, 4], color: grey, ladders: [[w, 10, 0], [e, 0, 366]],
-     cover: [["n", -45, 70], ["n", 48, 60], [s, 56, 60], [w, -42, 44], [w, 50, 32], [e, -46, 40], [e, 46, 40]]}
+     parapet: {open: [[w, 10, 56], [e, 0, 56], [s, -45, 110]], glass: [["n", 0, 60]]}} # open at the ladders and onto the next roof
   - {type: apartments, at: [-435, 360], angle: -9.3, size: [220, 140, 4], color: grey}
   - {type: apartments, at: [-615, 390], angle: -9.3, size: [140, 140, 3], upper: 118, color: white}       # over the archway
   - {type: apartments, at: [-868, 140], angle: 80.7, size: [390, 130, 4], color: white,
-     cover: [["n", -120, 80], ["n", 20, 80], [s, -60, 80], [s, 90, 80], [w, 0, 70]]}
+     parapet: {open: [[e, 0, 130]], glass: [["n", -65, 56], ["n", 65, 56], [s, -65, 56], [s, 65, 56]]}} # glass between the window bays
   - {type: apartments, at: [-418, 180], angle: 80.7, size: [210, 130, 3], color: white}
   - {type: planter, at: [-640, 130], angle: -9.3, size: [130, 50]}
   - {type: bed, at: [-690, 230], angle: -9.3, size: [110, 60]}
@@ -176,13 +186,14 @@ fittings:
   - {type: planter, at: [-15, 265], angle: 40, size: [150, 56]}
   - {type: kiosk, at: [335, 585], angle: 40, size: [130, 76], color: teal, text: GELATO}
   # --- The pier
+  # At the plaza end, big vehicles parked end to end block the view along the ground.
   # One row of bays along the marina edge (open at each gangway), a slim median, and a clear
   # lane either side of it: 130 wide on the south, 135 on the north
   - {type: bed, frame: pier, at: [630, 45], size: [600, 50], style: low}
   - {type: bed, frame: pier, at: [1890, 45], size: [500, 50], style: low}
   - {type: planter, frame: pier, at: [1070, 45], size: [130, 50]}
-  - {type: line, frame: pier, at: [222, -215], size: [324, 105, 108]}
-  - {type: line, frame: pier, at: [736, -215], size: [432, 105, 108]}
+  - {type: line, frame: pier, at: [222, -215], size: [324, 105, 324]}
+  - {type: line, frame: pier, at: [725, -215], size: [466, 105, 233]}
   - {type: line, frame: pier, at: [1890, -215], size: [540, 105, 108]}
   - {type: apartments, name: toilets, frame: pier, at: [1500, 45], size: [150, 80, 1], color: weatherboard}
   - {type: site, frame: pier, text: B, at: [1200, 0]}
@@ -202,7 +213,7 @@ fittings:
   - {type: windmill, frame: pier, at: [930, 650]}
   - {type: lighthouse, frame: pier, at: [600, 740]}
   # Waterfront restaurant: indoor and outdoor dining on a terrace 1.5 m above the car park
-  - {type: terrace, name: restaurant terrace, frame: pier, at: [1562, 568], size: [616, 494, 60], doors: [[s, -82, 170], [w, 112, 90], [e, -100, 100]]}
+  - {type: terrace, name: restaurant terrace, frame: pier, at: [1562, 568], size: [616, 494, 60], style: open, doors: [[s, -82, 170], [w, 112, 90], [e, -100, 100]]}
   - {type: hall, name: restaurant, frame: pier, at: [1580, 540], up: 60, size: [460, 290, 150], color: white,
      doors: [[s, -130, 72], ["n", 120, 72], [w, 40, 64]], windows: [[s, 60, 200], ["n", -100, 220], [e, 0, 160]]}
   - {type: sign, text: RESTAURANT, frame: pier, at: [1560, 395, 126], up: 60, size: 30, color: navy}
@@ -217,7 +228,11 @@ fittings:
   - {type: gangway, frame: pier, from: [1000, -286], to: [1000, -430]}
   - {type: jetty, frame: pier, from: [1000, -430], to: [1000, -1440], boats: both}
   - {type: gangway, frame: pier, from: [1550, -286], to: [1550, -430]}
-  - {type: jetty, frame: pier, from: [1550, -430], to: [1550, -1490], boats: both}
+  - {type: jetty, frame: pier, from: [1550, -430], to: [1550, -1490], boats: both, skip: [1, 3, 5]}
+  # Big yachts on its outer side, tall enough to block views across the marina
+  - {type: boat, name: boat, frame: pier, at: [1604, -602], size: [440, 128], color: navy}
+  - {type: boat, name: boat, frame: pier, at: [1604, -994], size: [470, 132], color: teal}
+  - {type: boat, name: boat, frame: pier, at: [1604, -1386], size: [430, 124], color: red}
   - {type: jetty, name: cross jetty, frame: pier, from: [1040, -1400], to: [1510, -1400]}
   - {type: jetty, name: long jetty, from: [90, -1862], to: [-590, -1772], boats: right}
   - {type: gangway, from: [-722, -1755], to: [-590, -1772]}
@@ -236,9 +251,6 @@ fittings:
   # --- The bridge that joins the breakwaters
   - {type: bridge, from: [765, -2965], to: [765, -3392], size: [110, 60]}
   - {type: shelter, at: [200, -3335], angle: 163, size: [120, 60], enabled: false}
-  - {type: wall, at: [-60, -3262], angle: 73, size: [90, 16, 44], color: stone}
-  - {type: wall, at: [1350, -2360], angle: 130, size: [100, 16, 44], color: stone}
-  - {type: wall, at: [1700, -2052], angle: 130, size: [90, 16, 44], color: stone}
   # --- The beach and the streets
   - {type: hall, name: surf club, at: [1118, 1735], angle: 52.5, size: [170, 260, 132], color: white, doors: [[e, 40, 72], ["n", 0, 72], [w, -60, 72]], windows: [[s, 0, 110]]}
   - {type: sign, text: SURF CLUB, at: [1171, 1802, 116], angle: 142.5, color: red, size: 18}
@@ -255,6 +267,8 @@ props:
   - {model: models/props/de_nuke/car_nuke.mdl, at: [-1720, 1230], angle: 95, radius: 100, enabled: false}
   - {model: models/props/de_nuke/car_nuke_black.mdl, at: [-1115, -640], angle: 2, radius: 100}
   - {model: models/props/de_nuke/car_nuke.mdl, at: [-1185, -1500], angle: 178, radius: 100}
+  # Beside the last house: a step up to its flat roof
+  - {model: models/props/de_nuke/car_nuke_red.mdl, at: [-937, -1388], angle: 90, radius: 100}
   - {model: models/props/de_nuke/car_nuke_red.mdl, at: [-1650, -900], angle: 0, radius: 100}
   - {model: models/props/cs_militia/van.mdl, at: [-1780, -1750], angle: 181, radius: 120}
   - {model: models/props/de_nuke/car_nuke_black.mdl, at: [-700, 650], angle: 81, radius: 100}
@@ -262,11 +276,11 @@ props:
   - {model: models/props/de_nuke/car_nuke_red.mdl, at: [330, 1810], angle: 307, radius: 100}
   - {model: models/props/cs_militia/van.mdl, at: [-100, 2330], angle: 307, radius: 120}
   - {model: models/props/de_nuke/car_nuke.mdl, at: [-890, 2150], angle: 0, radius: 100}
-  - {model: models/props/de_nuke/car_nuke.mdl, frame: pier, at: [114, -162], angle: 1, radius: 100}
-  - {model: models/props/de_nuke/car_nuke_red.mdl, frame: pier, at: [330, -163], angle: 180, radius: 100}
-  - {model: models/props/de_nuke/car_nuke_black.mdl, frame: pier, at: [574, -162], angle: 0, radius: 100}
-  - {model: models/props/de_nuke/car_nuke.mdl, frame: pier, at: [790, -161], angle: 181, radius: 100}
-  - {model: models/props/de_nuke/car_nuke_red.mdl, frame: pier, at: [898, -163], angle: 0, radius: 100}
+  # Three large ones parked along the pier, to stop sniping across the marina at ground level.
+  # All face north, towards the plaza (Ken's request)
+  - {model: models/props/de_nuke/truck_nuke.mdl, frame: pier, at: [220, -172], angle: 270, radius: 165}   # this model's front is at its other end
+  - {model: models/props/cs_militia/van.mdl, frame: pier, at: [606, -172], angle: 90, radius: 120}
+  - {model: models/props/cs_militia/van.mdl, frame: pier, at: [846, -172], angle: 90, radius: 120}
   - {model: models/props/de_nuke/car_nuke_black.mdl, frame: pier, at: [1674, -162], angle: 180, radius: 100}
   - {model: models/props/de_nuke/car_nuke.mdl, frame: pier, at: [1890, -162], angle: 1, radius: 100}
   - {model: models/props/de_nuke/car_nuke_red.mdl, frame: pier, at: [2106, -161], angle: 179, radius: 100}
@@ -276,10 +290,16 @@ props:
   # Restaurant tables, inside and on the terrace
   - {model: models/props/de_tides/restaurant_table.mdl, frame: pier, at: [1480, 600], z: 60, radius: 34}
   - {model: models/props/de_tides/restaurant_table.mdl, frame: pier, at: [1600, 500], z: 60, radius: 34}
-  - {model: models/props/de_tides/patio_table.mdl, frame: pier, at: [1330, 762], z: 60, radius: 44}
-  - {model: models/props/de_tides/patio_table2.mdl, frame: pier, at: [1490, 750], z: 60, radius: 44}
-  - {model: models/props/de_tides/patio_table.mdl, frame: pier, at: [1800, 750], z: 60, radius: 44}
-  - {model: models/props/de_tides/patio_table2.mdl, frame: pier, at: [1302, 570], z: 60, radius: 44}
+  # Outside: small tables in one row by the lawn, with a clear way past on both sides
+  - {model: models/props/de_inferno/tableantique.mdl, frame: pier, at: [1400, 792], z: 60, radius: 24}
+  - {model: models/props/de_tides/patio_chair2.mdl, frame: pier, at: [1366, 792], z: 60, angle: 0, radius: 15}
+  - {model: models/props/de_tides/patio_chair2.mdl, frame: pier, at: [1434, 792], z: 60, angle: 180, radius: 15}
+  - {model: models/props/de_inferno/tableantique.mdl, frame: pier, at: [1580, 792], z: 60, radius: 24}
+  - {model: models/props/de_tides/patio_chair2.mdl, frame: pier, at: [1546, 792], z: 60, angle: 0, radius: 15}
+  - {model: models/props/de_tides/patio_chair2.mdl, frame: pier, at: [1614, 792], z: 60, angle: 180, radius: 15}
+  - {model: models/props/de_inferno/tableantique.mdl, frame: pier, at: [1790, 792], z: 60, radius: 24}
+  - {model: models/props/de_tides/patio_chair2.mdl, frame: pier, at: [1756, 792], z: 60, angle: 0, radius: 15}
+  - {model: models/props/de_tides/patio_chair2.mdl, frame: pier, at: [1824, 792], z: 60, angle: 180, radius: 15}
   - {model: models/props/de_tides/patio_table.mdl, at: [-150, 800], radius: 44, enabled: false}
   - {model: models/props/de_tides/patio_table2.mdl, at: [60, 880], radius: 44}
   - {model: models/props/de_tides/patio_table.mdl, at: [190, 930], radius: 44}
@@ -317,6 +337,6 @@ bomb_sites:
   - {name: B, frame: pier, at: [1185, 0], size: [340, 380]}
 
 spawns:                      # "size" is the buy zone
-  # Behind the boat shed, which hides them from the lookout roof
-  t:  {at: [-850, -2870], rows: 4, cols: 4, spacing: 76, facing: 135, size: [440, 460]}
+  # Behind the boat shed, which hides them from the lookout roof and the house with a ladder
+  t:  {at: [-825, -2870], rows: 4, cols: 4, spacing: 64, facing: 135, size: [440, 460]}
   ct: {at: [1360, 1960], rows: 4, cols: 4, spacing: 76, facing: 200, size: [560, 520]}    # northern beach

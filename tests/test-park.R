@@ -74,8 +74,8 @@ test_that("it is a bomb map with its sites and spawns in place", {
   park <- function(xy) xy / (39.37 * cfg$geo$scale) + c(10.5, 36.5)
   near <- function(xy, x, y) expect_lt(sqrt(sum((park(xy) - c(x, y))^2)), 5)
   sp <- cfg$spawn_points
-  near(colMeans(sp[sp$team == "t", c("x", "y")]), 71, 28)
-  near(colMeans(sp[sp$team == "ct", c("x", "y")]), -21.6, 57)
+  near(colMeans(sp[sp$team == "t", c("x", "y")]), 71, 25)
+  near(colMeans(sp[sp$team == "ct", c("x", "y")]), -21.6, 60.5)
   mid <- function(r) c(mean(r[c(1, 3)]), mean(r[c(2, 4)]))
   near(mid(cfg$bomb_sites[[1]]$rect), -4.5, -34.5)
   near(mid(cfg$bomb_sites[[2]]$rect), 16.7, 139.4)
@@ -89,6 +89,17 @@ test_that("the defenders reach both sites first, by a little, and nobody sees th
   sp <- cfg$spawn_points
   ts <- as.matrix(sp[sp$team == "t", c("x", "y", "z")]) + rep(c(0, 0, 50), each = 16)
   for (i in which(sp$team == "ct")) expect_false(any(in_view(cfg, c(sp$x[i], sp$y[i], sp$z[i] + 60), ts)))
+})
+
+test_that("the hedges hide the whole T start from the CTs' hill", {
+  sp <- cfg$spawn_points[cfg$spawn_points$team == "t", ]
+  heads <- cbind(sp$x, sp$y, sp$z + 64)
+  mid <- c(cfg$geo$crop[1] + cfg$geo$crop[3], cfg$geo$crop[2] + cfg$geo$crop[4]) / 2
+  hill <- as.matrix(expand.grid(x = c(-31, -22, -13, -7), y = seq(15, 105, 10)))
+  eyes <- sweep(hill, 2, mid) * 39.37 * cfg$geo$scale
+  up <- cfg$surface(eyes) + 64
+  seen <- vapply(seq_len(nrow(eyes)), function(i) any(in_view(cfg, c(eyes[i, ], up[i]), heads)), TRUE)
+  expect_false(any(seen), info = paste(hill[seen, 1], hill[seen, 2], collapse = "; "))
 })
 
 test_that("bomb site A is close to level, and open enough to plant in", {
