@@ -22,23 +22,37 @@ estate_wall <- function(k, axis, at, a, b, z0, z1, mat, holes = list()) {
   put(x, b, z0, z1, mat)
 }
 
-# The target house: 560 x 660, two floors to walk through, roof terrace, balconies south
-# and east, carport east. A ladder on the west wall
-# joins the neighbour's flat roof (148 up) to the roof terrace.
+# A railing people can see and shoot through but not climb. Its top is 72 up because the game's
+# walking map sends hostages over anything lower than about 64, and they get stuck there.
+estate_rail <- function(k, x0, y0, x1, y1, z, mat) {
+  for (h in c(3, 34, 69)) k$box(x0, y0, x1, y1, z + h, z + h + 3, mat)
+  along <- x1 - x0 > y1 - y0; len <- max(x1 - x0, y1 - y0)
+  for (a in seq(0, len - 4, length.out = max(2, ceiling(len / 90) + 1))) {
+    if (along) k$box(x0 + a, y0 - 0.5, x0 + a + 4, y1 + 0.5, z, z + 73, mat) else k$box(x0 - 0.5, y0 + a, x1 + 0.5, y0 + a + 4, z, z + 73, mat)
+  }
+}
+
+# The target house: 720 x 780, two floors to walk through, roof terrace, balconies south and
+# east, carports south-west and east, covered seating to the north-west. Every outside door
+# is a real one. Windows are 40 high, too small to climb through or for hostages to be sent
+# through. A ladder on the west wall joins the neighbour's flat roof (148 up) to the roof terrace.
 estate_villa <- function(k, f) {
   m <- k$m; w <- m$house; n <- m$house_inside
   one <- 136; two <- 148; top <- 276; roof <- 288
   floor <- function(boxes, z0, z1, mat, under = mat) for (b in boxes) k$box(b[1], b[2], b[3], b[4], z0, z1, under, mat)
-  # Holes: main stairs (upper floor), stairs to the terrace (roof)
+  # Holes: main stairs and the overlook above the study (upper floor), stairs to the terrace (roof)
   floor(list(c(-356, -386, 356, 382)), 0.1, 8, m$house_floor)
-  floor(list(c(-360, -390, 360, 0), c(-360, 156, 360, 390), c(-64, 0, 360, 156), c(-360, 0, -264, 156)), one, two, m$wood, w)
+  floor(list(c(-64, -390, 360, 0), c(-360, -150, -64, 0), c(-360, -390, -64, -382), c(-360, -382, -352, -150),
+             c(-360, 156, 360, 390), c(-64, 0, 360, 156), c(-360, 0, -264, 156)), one, two, m$wood, w)
   floor(list(c(-360, -390, 360, 310), c(-360, 382, 360, 390), c(-360, 310, -270, 382), c(-124, 310, 360, 382)), top, roof, m$paving, w)
   door <- function(at, width, z = 0, high = 100) list(at, width, z, z + high)
-  win <- function(at, width, z = 0) list(at, width, z + 40, z + 104, TRUE)
+  win <- function(at, width) list(at, width, two + 44, two + 84, TRUE)
+  nest <- function(at, width) list(at, width, two + 30, two + 72) # no glass; top at head height, sill low enough to shoot down over
+  small <- function(at) list(at, 48, 60, 100, TRUE)
   # Ground floor: living room, study, dining hall, stair hall, kitchen, laundry
-  estate_wall(k, "x", -386, -360, 360, 0, one, w, list(win(-210, 110), door(130, 120, high = 108), win(280, 90)))
-  estate_wall(k, "x", 386, -360, 360, 0, one, w, list(win(30, 100), door(150, 60), win(270, 80)))
-  estate_wall(k, "y", 356, -382, 382, 0, one, w, list(win(-262, 130), door(-30, 64), win(200, 90)))
+  estate_wall(k, "x", -386, -360, 360, 0, one, w, list(small(-210), door(130, 96, high = 116), small(280)))
+  estate_wall(k, "x", 386, -360, 360, 0, one, w, list(small(30), door(150, 48, high = 116), small(270)))
+  estate_wall(k, "y", 356, -382, 382, 0, one, w, list(small(-262), door(-60, 48, high = 116), small(257)))
   estate_wall(k, "y", -356, -382, 382, 0, one, w)
   estate_wall(k, "x", -150, -352, -64, 0, one, n, list(door(-200, 60)))
   estate_wall(k, "y", -60, -382, 382, 0, one, n, list(door(-300, 60), door(-88, 100, high = 112), door(230, 60)))
@@ -49,70 +63,103 @@ estate_villa <- function(k, f) {
   k$steps("y", -28, 76, -144, -64, 8, 78, 4)
   k$box(-264, 76, -64, 156, 8, 78, m$beam, m$plank)
   k$steps("x", -144, -264, 76, 156, 78, two, 4)
-  # Upper floor: two bedrooms, family room, spare bedroom, and the stairs to the roof
-  estate_wall(k, "x", -386, -360, 360, two, top, w, list(win(-210, 120, two), door(120, 64, two), win(270, 100, two)))
-  estate_wall(k, "x", 386, -360, 360, two, top, w, list(win(60, 100, two), win(250, 80, two)))
-  estate_wall(k, "y", 356, -382, 382, two, top, w, list(win(-262, 130, two), door(-30, 60, two), win(230, 100, two)))
-  estate_wall(k, "y", -356, -382, 382, two, top, w, list(win(-270, 110, two)))
-  estate_wall(k, "x", -150, -352, -64, two, top, n, list(door(-200, 60, two)))
-  estate_wall(k, "y", -60, -382, 382, two, top, n, list(door(-300, 60, two), door(-70, 72, two), door(230, 60, two)))
+  for (h in c(24, 48, 75)) { # banisters on the open sides, too high to be led over
+    k$slope(c(-146, -28), c(-146, 76), 3, 8 + h, 78 + h, 3, m$timber)
+    k$slope(c(-148, 78), c(-264, 78), 3, 80 + h, two + h, 3, m$timber)
+  }
+  k$box(-148, -30, -144, -26, 8, 86, m$timber); k$box(-148, 74, -144, 80, 78, 156, m$timber)
+  # Upper floor: overlook, main bedroom, family room, children's room, store and the stairs to the roof
+  estate_wall(k, "x", -386, -360, 360, two, top, w, list(win(-210, 120), door(120, 48, two, 108), win(270, 100)))
+  estate_wall(k, "x", 386, -360, 360, two, top, w, list(nest(-94, 52), nest(170, 64)))
+  estate_wall(k, "y", 356, -382, 382, two, top, w, list(win(-262, 130), door(20, 48, two, 108), win(230, 100)))
+  estate_wall(k, "y", -356, -382, 382, two, top, w, list(win(-270, 110), win(-70, 80)))
+  estate_rail(k, -352, -154, -64, -150, two, m$timber) # overlook: open down to the study
+  estate_wall(k, "y", -60, -382, 382, two, top, n, list(door(-70, 72, two), door(230, 60, two)))
   estate_wall(k, "x", -146, -56, 352, two, top, n, list(door(80, 64, two)))
   estate_wall(k, "x", 160, -352, -64, two, top, n, list(door(-310, 60, two)))
   estate_wall(k, "x", 160, -56, 352, two, top, n, list(door(160, 64, two)))
-  k$box(-268, -4, -64, 0, two, two + 38, m$timber); k$box(-268, 0, -264, 76, two, two + 38, m$timber)
+  estate_rail(k, -268, -4, -64, 0, two, m$timber); estate_rail(k, -268, 0, -264, 76, two, m$timber)
   k$steps("x", -304, -124, 310, 382, two, roof, 9) # leaves room to step on from the west
+  for (h in c(24, 48, 75)) k$slope(c(-300, 308), c(-124, 308), 3, two + 8 + h, roof + h, 3, m$timber) # banister
+  k$box(-304, 306, -300, 310, two, two + 86, m$timber)
   # Balconies, the eastern one over the carport
-  rail <- function(x0, y0, x1, y1, z) { k$box(x0, y0, x1, y1, z + 3, z + 32, m$rail); k$box(x0 - 1, y0 - 1, x1 + 1, y1 + 1, z + 32, z + 37, m$frame) }
+  rail <- function(...) estate_rail(k, ..., m$frame)
   k$box(-60, -460, 360, -390, one, two, w, m$house_floor)
   rail(-60, -460, 360, -457, two); rail(-60, -456, -57, -392, two); rail(357, -456, 360, -392, two)
-  k$box(360, -130, 520, 70, one, two, w, m$house_floor)
-  rail(517, -130, 520, 70, two); rail(362, -130, 516, -127, two); rail(362, 67, 516, 70, two)
-  for (p in list(c(-54, -454), c(354, -454), c(150, -454), c(514, -124), c(514, 64))) k$box(p[1] - 6, p[2] - 6, p[1] + 6, p[2] + 6, 0, one - 0.5, w)
+  k$box(360, -20, 520, 230, one, two, w, m$house_floor)
+  rail(517, -20, 520, 230, two); rail(362, -20, 516, -17, two); rail(362, 227, 516, 230, two)
+  for (p in list(c(-54, -454), c(354, -454), c(150, -454), c(514, -14), c(514, 224))) k$box(p[1] - 6, p[2] - 6, p[1] + 6, p[2] + 6, 0, one - 0.5, w)
   # Red-tiled skirts under the upper windows, and the hipped roof
-  k$slope(c(-212, -440), c(-212, -390), 296, 116, 150, 6, m$shingle)
-  k$slope(c(410, -262), c(360, -262), 256, 116, 150, 6, m$shingle)
-  k$slope(c(410, 198), c(360, 198), 240, 116, 150, 6, m$shingle)
-  k$slope(c(0, 440), c(0, 390), 720, 116, 150, 6, m$shingle)
+  k$slope(c(410, -207), c(360, -207), 366, 116, 150, 6, m$shingle)
+  k$slope(c(410, 276), c(360, 276), 84, 116, 150, 6, m$shingle)
+  k$slope(c(107, 414), c(107, 390), 506, 134, 150, 6, m$shingle) # short, so the sniper windows see over it
+  # South carport: a tiled lean-to over the drive from the front gate
+  k$slope(c(-210, -590), c(-210, -390), 284, 112, 150, 6, m$shingle)
+  for (x in c(-344, -76)) k$box(x - 6, -586, x + 6, -574, 0, 104, w)
+  k$box(-350, -586, -70, -578, 96, 105, m$timber)
+  # Covered outdoor seating along the west wall, from the back of the house to the north wall
+  k$slope(c(-350, 648), c(-150, 648), 512, 130, 114, 6, m$shingle)
+  for (y in c(480, 610, 740, 890)) k$box(-162, y - 5, -152, y + 5, 0, 106, m$timber)
+  k$box(-161, 396, -153, 900, 100, 108.5, m$timber)
+  k$box(-162, 615, -152, 735, 0, 40, m$dark_stone, m$kerb) # low wall to duck behind
+  for (y in c(520, 780)) k$light(-250, y, 96, 40)
   k$pyramid(-390, -420, 390, -6, roof, 418)
   # Roof terrace: parapet, stair hut, water tank and washing
-  k$box(-360, 382, 360, 390, roof, roof + 38, w); k$box(-360, -6, -352, 147, roof, roof + 38, w); k$box(-360, 183, -352, 382, roof, roof + 38, w)
-  k$box(352, -6, 360, 324, roof, roof + 38, w); k$box(352, 366, 360, 382, roof, roof + 38, w)
-  k$box(-278, 300, -56, 308, roof, roof + 92, w); k$box(-278, 308, -270, 382, roof, roof + 92, w)
-  k$box(-270, 382, -56, 390, roof + 38, roof + 92, w); k$box(-286, 292, -48, 390, roof + 92, roof + 100, m$roof)
-  for (x in c(-310, -250)) for (y in c(60, 120)) k$box(x - 4, y - 4, x + 4, y + 4, roof, roof + 52, m$frame)
-  k$box(-320, 50, -240, 130, roof + 52, roof + 58, m$frame)
-  k$panel(ngon_xy(c(-280, 90), 36, 10), roof + 58, roof + 136, m$tank)
-  k$panel(ngon_xy(c(-280, 90), 20, 10), roof + 136, roof + 146, m$tank)
+  # Low wall with a bar above: a gap to shoot through, and nothing hostages can be sent over
+  guard <- function(x0, y0, x1, y1) { k$box(x0, y0, x1, y1, roof, roof + 36, w); k$box(x0, y0, x1, y1, roof + 69, roof + 73, w)
+    for (q in list(c(x0, y0), c(x1 - 8, y1 - 8))) k$box(q[1], q[2], q[1] + 8, q[2] + 8, roof + 36, roof + 69, w) }
+  guard(-360, 382, -278, 390); guard(-56, 382, 360, 390); guard(-360, 0, -352, 137); guard(-360, 193, -352, 382) # gap at the ladder
+  guard(352, 0, 360, 324); guard(352, 366, 360, 382)
+  rail(-352, 0, 352, 3, roof)
+  k$box(-278, 300, -56, 308, roof, roof + 120, w); k$box(-278, 308, -270, 382, roof, roof + 120, w)
+  k$box(-278, 382, -56, 390, roof, roof + 120, w); k$box(-286, 292, -48, 398, roof + 120, roof + 128, m$roof)
+  estate_wall(k, "y", -60, 308, 382, roof, roof + 120, w, list(list(346, 48, roof, roof + 108)))
+  for (x in c(-310, -250)) for (y in c(60, 120)) k$box(x - 4, y - 4, x + 4, y + 4, roof, roof + 66, m$frame) # too tall for hostages to climb
+  k$box(-320, 50, -240, 130, roof + 66, roof + 72, m$frame)
+  k$panel(ngon_xy(c(-280, 90), 36, 10), roof + 72, roof + 150, m$tank)
+  k$panel(ngon_xy(c(-280, 90), 20, 10), roof + 150, roof + 160, m$tank)
   k$prop("models/props/de_inferno/laundrylineacross.mdl", 90, 180, roof + 6, 0, 10, solid = 0)
   k$prop("models/props/de_inferno/laundrylineacross.mdl", 170, 180, roof + 6, 0, 10, solid = 0)
   k$rungs(360, 330, 360, 0, roof, 1); k$rungs(-360, 149, 181, two, roof, -1)
+  for (b in list(c(82, -390, 178, -386), c(126, 382, 174, 390), c(356, -84, 360, -36))) k$box(b[1], b[2], b[3], b[4], 0.1, 8, m$house_floor) # sills
+  # Doors: a pair at the front, one at the back, one to the east, both balconies and the roof
+  k$door(82.5, -386, 8, 0, 13, pair = 177.5); k$door(126.5, 386, 8, 0, 13); k$door(356, -83.5, 8, 90, 13)
+  k$door(96.5, -386, two, 0, 2); k$door(356, -3.5, two, 90, 2); k$door(-60, 322.5, roof, 90, 5)
+  # Burglar bars on the ground-floor windows, as on most houses there
+  for (s in c(-6, 6)) {
+    for (x in c(-210, 280)) k$box(x + s - 1, -392, x + s + 1, -390, 58, 102, m$black)
+    for (x in c(30, 270)) k$box(x + s - 1, 390, x + s + 1, 392, 58, 102, m$black)
+    for (y in c(-262, 257)) k$box(360, y + s - 1, 362, y + s + 1, 58, 102, m$black)
+  }
   # Lamps
   lamp <- function(x, y, z, b) { k$box(x - 12, y - 12, x + 12, y + 12, z - 3, z, m$glow); k$light(x, y, z - 16, b) }
   for (z in c(one, top)) {
     for (x in c(50, 250)) { lamp(x, -268, z, 110); lamp(x, 8, z, 110); lamp(x, 272, z, 100) }
-    lamp(-210, -268, z, 120); lamp(-190, -80, z, 90); lamp(-230, 240, z, 110)
+    lamp(-190, -80, z, 90); lamp(-230, 240, z, 110)
   }
+  lamp(-210, -268, top, 230) # over the study, two floors high
   lamp(-160, 90, top, 80); lamp(-310, 80, one, 60) # over the stairs, and by the laundry door
   # Furniture, kept against the walls so rooms stay easy to cross
   p <- function(model, x, y, z, turn, r = 20) k$prop(paste0("models/", model, ".mdl"), x, y, z, turn, r)
   p("props/cs_office/sofa", -28, -210, 8, 0, 30); p("props/cs_office/table_coffee", 42, -210, 8, 0)
   p("props/cs_militia/tv_console", 326, -194, 8, 180, 30); p("props/cs_office/plant01", 322, -350, 8, 0)
-  p("props/cs_office/bookshelf1", -344, -250, 8, 0); p("props/cs_office/bookshelf2", -344, -310, 8, 0); p("props/cs_office/computer", -302, -181, 40, 270)
+  p("props/cs_office/bookshelf1", -344, -250, 8, 0); p("props/cs_office/bookshelf2", -246, -343, 8, 0); p("props/cs_office/computer", -302, -181, 40, 270)
   k$box(-342, -196, -270, -160, 8, 40, m$timber)
+  k$box(-262, -382, -254, -312, 8, 104, m$timber) # divider: hides the hostages from the study windows
   p("props/cs_militia/table_kitchen", 230, 30, 8, 90, 34); p("props/de_inferno/chairantique", 200, 4, 8, 30); p("props/de_inferno/chairantique", 256, 58, 8, 200)
   p("props/cs_office/plant01", -30, 130, 8, 0)
   k$box(-54, 360, 100, 382, 8, 44, m$timber, m$counter); p("props/cs_militia/refrigerator01", 332, 194, 8, 180); p("props/cs_militia/stove01", 332, 320, 26, 180)
-  k$box(60, 262, 210, 294, 8, 44, m$timber, m$counter) # kitchen island
+  k$box(-10, 262, 80, 294, 8, 44, m$timber, m$counter) # kitchen island
   p("props_c17/furniturewashingmachine001a", -230, 184, 30, 0); p("props_c17/furniturewashingmachine001a", -198, 184, 30, 0); p("props/cs_office/shelves_metal", -80, 340, 8, 180)
   p("props/de_inferno/bed", 300, -350, two, 0, 34); p("props_c17/furnituredresser001a", -34, -200, two + 41, 0); p("props/cs_office/tv_plasma", 346, -174, two + 50, 180)
-  p("props/de_inferno/bed", -304, -356, two, 0, 34); p("props/cs_office/bookshelf1", -76, -220, two, 180)
   p("props/cs_militia/couch", 280, 138, two, 180, 34); p("props/cs_office/table_coffee", 270, 78, two, 90); p("props/cs_office/plant01", 330, -116, two, 0)
   p("props/cs_militia/bunkbed", 296, 352, two, 90, 34); p("props_c17/furnituredresser001a", -34, 330, two + 41, 0)
   p("props/cs_office/shelves_metal", -180, 178, two, 90)
   estate_clutter(k, p, two)
   k$goal("living room", 120, -260, 8); k$goal("kitchen", 60, 220, 8); k$goal("laundry", -120, 260, 8); k$goal("stair landing", -104, 116, 78)
   k$goal("big bedroom", 100, -260, two); k$goal("landing", -190, -80, two); k$goal("family room", 60, 20, two)
-  k$goal("south balcony", 150, -424, two); k$goal("east balcony", 440, -30, two); k$goal("roof terrace", 200, 230, roof)
+  k$goal("south balcony", 150, -424, two); k$goal("east balcony", 440, 100, two); k$goal("sniper window west", -94, 356, two); k$goal("sniper window east", 170, 356, two)
+  k$goal("outdoor seating", -220, 580, 0); k$goal("south carport", -110, -480, 0); k$goal("roof terrace", 200, 230, roof)
 }
 
 # The lived-in layer of the target house: rugs, pictures, kitchen things and clutter, after
@@ -139,9 +186,9 @@ estate_clutter <- function(k, p, two) {
   small("props_interiors/pot01a", 230, 30, 48); small("props/cs_office/coffee_mug", 218, 46, 43)
   p("props/de_inferno/potted_plant3", 326, -118, 8, 0, 22)
   # Kitchen
-  small("props/cs_militia/microwave01", 74, 370, 44, 270); small("props_c17/metalpot001a", 92, 278, 51); small("props_interiors/pot01a", 336, 312, 59)
-  small("props_junk/garbage_milkcarton001a", 188, 284, 52, 40); small("props_junk/garbage_coffeemug001a", 160, 272, 47); small("props/cs_office/paper_towels", -40, 370, 44)
-  for (x in c(100, 170)) p("props/cs_militia/barstool01", x, 246, 8, x, 10)
+  small("props/cs_militia/microwave01", 74, 370, 44, 270); small("props_c17/metalpot001a", 14, 278, 51); small("props_interiors/pot01a", 336, 312, 59)
+  small("props_junk/garbage_milkcarton001a", 66, 284, 52, 40); small("props_junk/garbage_coffeemug001a", 46, 272, 47); small("props/cs_office/paper_towels", -40, 370, 44)
+  for (x in c(14, 60)) p("props/cs_militia/barstool01", x, 246, 8, x, 10)
   p("props/cs_office/trash_can", -42, 336, 8, 0, 10); p("props/cs_militia/food_stack", 260, 194, 8, 0, 40); hang("cs_militia/oldphone01", -56, 290, 66, 0)
   # Laundry
   p("props/cs_militia/boxes_frontroom", -290, 338, 8, 0, 44); small("props_junk/plasticcrate01a", -230, 184, 60); p("props/cs_militia/newspaperstack01", -200, 364, 8, 0, 14)
@@ -150,11 +197,8 @@ estate_clutter <- function(k, p, two) {
   rug(150, -330, 250, -230, two, m$mat); p("props/de_inferno/furnituredrawer001a", 338, -294, two + 20, 180, 18); p("props_interiors/furniture_lamp01a", 340, -262, two + 34, 0, 9)
   p("props/cs_militia/footlocker01_closed", 236, -350, two + 12, 0, 18); p("props/cs_office/sofa_chair", 180, -178, two, 270, 26)
   hang("de_inferno/picture1", -56, -260, two + 80, 0); hang("cs_office/offpaintingd", 230, -150, two + 64, 180); small("props/cs_office/phone", 336, -290, two + 40, 90)
-  # Bedroom over the study
-  rug(-250, -320, -130, -220, two); p("props_c17/furnituredresser001a", -334, -188, two + 41, 0, 26); p("props/cs_militia/footlocker01_closed", -238, -356, two + 12, 0, 18)
-  p("props/cs_office/chair_office", -92, -360, two, 130, 13); hang("cs_office/offpaintingb", -110, -154, two + 66, 180)
   # Upstairs hall
-  p("props/cs_militia/wood_bench", -343, -70, two, 90, 12); hang("de_inferno/picture3", -352, -70, two + 72, 0); p("props/de_inferno/potted_plant2", -322, 126, two, 0, 24)
+  p("props/cs_militia/wood_bench", -343, -70, two, 90, 12); p("props/de_inferno/potted_plant2", -322, 126, two, 0, 24)
   # Family room
   rug(200, 30, 340, 118, two); p("props/cs_militia/television_console01", 262, -110, two, 90, 32); p("props/cs_militia/gun_cabinet", -40, 64, two, 0, 16)
   p("props/cs_militia/newspaperstack01", 206, 138, two, 0, 14); p("props/cs_militia/caseofbeer01", 196, -126, two, 20, 9)
@@ -165,10 +209,23 @@ estate_clutter <- function(k, p, two) {
   p("props/cs_office/chair_office", 44, 322, two, 90, 13); p("props/cs_militia/footlocker01_closed", 336, 298, two + 12, 180, 18)
   hang("de_inferno/picture1", -56, 282, two + 74, 0); hang("cs_office/offpaintingd", 60, 164, two + 64, 0)
   # Store room by the terrace stairs
-  p("props/cs_office/cardboard_box01", -84, 366, two, 12, 13); small("props/cs_office/cardboard_box02", -86, 366, two + 19, 40); p("props/cs_office/cardboard_box01", -84, 336, two, 80, 13)
+  p("props/cs_office/cardboard_box01", -254, 182, two, 0, 13); small("props/cs_office/cardboard_box02", -254, 182, two + 19, 40)
+  # Outdoor seating
+  p("props/cs_militia/couch", -328, 800, 0, 270, 34); p("props/cs_militia/wood_table", -262, 800, 0, 90, 24); p("props/cs_militia/couch", -250, 884, 0, 180, 34)
+  p("props/cs_militia/wood_table", -270, 640, 0, 90, 24); for (y in c(616, 664)) { p("props/de_tides/patio_chair2", -308, y, 0, 0, 15); p("props/de_tides/patio_chair2", -230, y, 0, 180, 15) }
+  p("props/cs_militia/wood_bench", -338, 520, 0, 90, 12); p("props/de_inferno/potted_plant2", -330, 700, 0, 0, 20)
   p("props/cs_militia/newspaperstack01", -84, 186, two, 0, 14)
   # Balcony over the front door
   p("props/de_tides/patio_chair2", 250, -428, two, 100, 17); p("props/de_tides/patio_chair2", 300, -426, two, 75, 17); p("props/de_inferno/claypot01", -36, -430, two, 0, 15)
+}
+
+# A carport standing on its own. size = width, depth, headroom at the front
+estate_carport <- function(k, f) {
+  m <- k$m; w <- f$size[[1]] / 2; d <- f$size[[2]] / 2; h <- f$size[[3]]
+  for (x in c(-w + 5, 0, w - 5)) for (y in c(-d + 5, d - 5)) k$box(x - 5, y - 5, x + 5, y + 5, 0, h - 1, m$frame)
+  for (y in c(-d + 5, d - 5)) k$box(-w, y - 3, w, y + 3, h - 1, h + 6, m$frame)
+  k$slope(c(0, -d - 12), c(0, d + 12), 2 * w + 24, h + 20, h + 11, 4, m$canopy)
+  k$goal("inside", 0, -d + 30, 0)
 }
 
 # The estate's entrance: two lanes, a guard post on the median, green beam with the name
@@ -269,9 +326,11 @@ estate_block <- function(k, f) {
   if (identical(f$style, "tiled")) k$pyramid(-w - 20, -d - 20, w + 20, d + 20, h, h + min(w, d) * 0.55)
   if (identical(f$style, "terrace")) { # a flat roof people walk on
     k$box(-w, d - 6, w, d, h, h + 36, m$white)
-    k$box(-w * 0.5, d * 0.35, w * 0.1, d * 0.35 + 60, h, h + 46, m$grey)
-    k$panel(ngon_xy(c(w * 0.45, d * 0.1), 30, 10), h, h + 64, m$tank)
-    k$box(-w * 0.75, -d * 0.45, -w * 0.75 + 44, -d * 0.45 + 26, h, h + 40, m$white)
+    k$box(-w, -d, w, -d + 6, h, h + 36, m$white); k$box(-w, -d, w, -d + 6, h + 69, h + 73, m$white) # keeps hostages off the garden walls below
+    for (x in c(-w, -3, w - 6)) k$box(x, -d, x + 6, -d + 6, h + 36, h + 69, m$white)
+    k$box(-w * 0.5, d * 0.35, w * 0.1, d * 0.35 + 60, h, h + 68, m$grey) # above 64, so hostages go round things
+    k$panel(ngon_xy(c(w * 0.45, d * 0.1), 30, 10), h, h + 68, m$tank)
+    k$box(-w * 0.75, -d * 0.45, -w * 0.75 + 44, -d * 0.45 + 26, h, h + 68, m$white)
     k$goal("roof", 0, -d * 0.15, h)
   }
 }
@@ -346,16 +405,20 @@ estate_podium <- function(k, f) {
   k$goal("middle", 0, -d + 60, h)
 }
 
-# The service building over the tunnel stairs: two doors. size = width, depth, ceiling
+# The service building over the tunnel stairs: steel doors, 48 wide. size = width, depth, ceiling
 estate_shed <- function(k, f) {
   m <- k$m; w <- f$size[[1]] / 2; d <- f$size[[2]] / 2; h <- f$size[[3]]
   side_check(f$doors, 1)
-  hole <- function(side) lapply(Filter(function(o) o[[1]] == side, f$doors), function(o) list(o[[2]], o[[3]], 0, 100))
+  hole <- function(side) lapply(Filter(function(o) o[[1]] == side, f$doors), function(o) list(o[[2]], 48, 0, 108))
   mat <- m[[if (is.null(f$color)) "grey" else f$color]]
   estate_wall(k, "x", -d + 4, -w, w, 0, h, mat, hole("s")); estate_wall(k, "x", d - 4, -w, w, 0, h, mat, hole("n"))
   estate_wall(k, "y", -w + 4, -d + 8, d - 8, 0, h, mat, hole("w")); estate_wall(k, "y", w - 4, -d + 8, d - 8, 0, h, mat, hole("e"))
   k$box(-w - 14, -d - 14, w + 14, d + 14, h, h + 10, m$roof)
   k$box(-20, -8, 20, 8, h - 3, h, m$glow); k$light(0, 0, h - 16, 110)
+  for (o in f$doors) { # a steel door in each doorway, hinged on one side; the wall is filled in beside it
+    a <- o[[2]] - 23.5
+    switch(o[[1]], s = k$door(a, -d + 4, 0, 0, 5), n = k$door(a, d - 4, 0, 0, 5), w = k$door(-w + 4, a, 0, 90, 5), e = k$door(w - 4, a, 0, 90, 5))
+  }
   if (!is.null(f$text)) { k$box(-w + 20, -d - 2, -w + 40 + text_units(f$text) * 18 / 7, -d, 104, 126, m$yellow); draw_letters(k, f$text, -w + 30 + text_units(f$text) * 9 / 7, -d - 2, 107, 18, m$black) }
 }
 

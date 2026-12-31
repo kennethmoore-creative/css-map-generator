@@ -2,7 +2,9 @@
 # node, on a 16-unit grid with as many levels as there are floors. Uses the same rules
 # as R/climb.R (step 18, jump 40 where marked, crouch under 45, ladders).
 
-walk_levels <- function(cfg, step = 16) {
+# climb and drop: how far up it may go anywhere, and how far down. The game's own walking map,
+# which leads the hostages, climbs about 64 and drops 200.
+walk_levels <- function(cfg, step = 16, climb = 18, drop = 230) {
   half <- c(cfg$width, cfg$depth) / 2 - 24
   gx <- seq(-half[1], half[1], by = step); gy <- seq(-half[2], half[2], by = step)
   nx <- length(gx); n <- nx * length(gy)
@@ -63,7 +65,7 @@ walk_levels <- function(cfg, step = 16) {
   }
   keep <- !inside & room >= 45 & cfg$walkable(xy[cell[spot], , drop = FALSE])
   spot <- spot[keep]
-  spots <- data.frame(cell = cell[spot], z = top[spot], room = room[keep], up = ifelse(leap[spot], 40, 18))
+  spots <- data.frame(cell = cell[spot], z = top[spot], room = room[keep], up = ifelse(leap[spot], pmax(40, climb), climb))
   spots <- spots[order(spots$cell), ]
   first <- match(seq_len(n), spots$cell); count <- tabulate(spots$cell, n)
   col <- (spots$cell - 1) %% nx + 1; row <- (spots$cell - 1) %/% nx + 1
@@ -74,7 +76,7 @@ walk_levels <- function(cfg, step = 16) {
     for (k in seq_len(max(count))) {
       j <- pick(to, k); a <- ok[!is.na(j)]; j <- j[!is.na(j)]
       hi <- pmax(spots$z[a], spots$z[j])
-      go <- spots$z[j] - spots$z[a] <= spots$up[j] & spots$z[a] - spots$z[j] < 230 &
+      go <- spots$z[j] - spots$z[a] <= spots$up[j] & spots$z[a] - spots$z[j] < drop &
         spots$z[a] + spots$room[a] - hi >= 45 & spots$z[j] + spots$room[j] - hi >= 45
       if (sum(abs(s)) == 2) go <- go & abs(spots$z[a] - spots$z[j]) < 18 # no cutting corners between levels
       edges[[length(edges) + 1]] <- cbind(a[go], j[go], step * sqrt(sum(s^2)) * ifelse(pmin(spots$room[a[go]], spots$room[j[go]]) < 62, 3, 1))

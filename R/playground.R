@@ -106,6 +106,16 @@ kit <- function(name, centre, base, angle, m, hang = FALSE, root = 0) {
     props[[length(props) + 1]] <<- list(model = model, at = c(as.vector(spin(cbind(x, y))), base + z),
                                         angle = (turn + angle) %% 360, radius = radius, solid = solid, fade = fade, fitting = TRUE)
   }
+  # A real door, 47 wide and 108 high, hinged at x, y with its foot at z. It lies along local x
+  # (turn 0) or y (turn 90). pair = the hinge of a second leaf that opens with it.
+  k$door <- function(x, y, z, turn, skin, pair = NULL) {
+    leaf <- function(x, y, turn, id, other = NULL) props[[length(props) + 1]] <<- list(model = "models/props_c17/door01_left.mdl",
+      at = c(as.vector(spin(cbind(x, y))), base + z + 54), angle = (turn - 90 + angle) %% 360, radius = 6, solid = 6, fitting = TRUE, door = id, slave = other, skin = skin)
+    id <- gsub(" ", "_", paste(name, "door", length(props) + 1))
+    if (is.null(pair)) return(leaf(x, y, turn, id))
+    leaf(x, y, turn, id, paste0(id, "b"))
+    if (turn == 0) leaf(pair, y, 180, paste0(id, "b")) else leaf(x, pair, 270, paste0(id, "b"))
+  }
   k$decal <- function(texture, x, y, z) {
     decals[[length(decals) + 1]] <<- list(texture = texture, at = c(as.vector(spin(cbind(x, y))), base + z))
   }

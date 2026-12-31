@@ -7,11 +7,12 @@
 read_coast <- function(cfg) {
   or <- function(x, default) if (is.null(x)) default else x
   check_keys(cfg$land, c("name", "kind", "shape", "rect", "line", "width", "circle", "frame", "fall"))
-  check_keys(cfg$shores, c("points", "line", "width", "frame", "style", "seed"))
+  check_keys(cfg$shores, c("points", "line", "width", "frame", "style", "seed", "raise", "lawn"))
   check_keys(cfg$railings, c("points", "frame"))
-  check_keys(cfg$house_rows, c("from", "to", "count", "width", "depth", "skip", "seed", "open", "tiled"))
+  check_keys(cfg$barriers, c("points", "frame", "length", "gap", "height"))
+  check_keys(cfg$house_rows, c("from", "to", "count", "width", "depth", "skip", "seed", "open", "tiled", "fence", "ladders"))
   check_keys(cfg$fittings, c("name", "type", "at", "from", "to", "angle", "frame", "size", "text", "color", "style", "seed", "enabled",
-                             "doors", "windows", "boats", "upper", "height", "bars", "ladders", "up", "cover"))
+                             "doors", "windows", "boats", "upper", "height", "bars", "ladders", "up", "parapet", "skip"))
   check_keys(cfg$props, c("model", "at", "z", "angle", "radius", "solid", "frame", "enabled", "on"))
   check_keys(cfg$tree_lines, c("from", "to", "every", "model", "z", "radius", "frame"))
   m <- cfg$materials
@@ -107,7 +108,22 @@ read_coast <- function(cfg) {
   if (!is.null(tunnels)) { parts <- tunnels$parts; lights <- tunnels$lights; goals <- tunnels$goals }
   for (s in cfg$shores) {
     xy <- if (!is.null(s$points)) place(s$points, s$frame) else around(place(s$line, s$frame), s$width)
-    take(shore(xy, s, level, water, m))
+    take(shore(xy, s, level + or(s$raise, 0), water, m))
+    if (!is.null(s$lawn)) { # raised ground behind a raised shore
+      lawn <- place(s$lawn, s$frame)
+      parts <- c(parts, list(list(kind = "play", name = "raised lawn", xy = round(lawn), z0 = root, z1 = level + s$raise, side = m$stone, top = cfg$ground_kinds$grass)))
+      goals <- c(goals, list(list(name = "raised lawn", xy = colMeans(lawn), z = level + s$raise)))
+    }
+  }
+  # Low concrete blocks in a row just inside the water's edge (land on the left): cover from the other shore
+  for (r in cfg$barriers) {
+    xy <- offset_line(place(r$points, r$frame), -22)
+    for (i in seq_len(nrow(xy) - 1)) {
+      d <- xy[i + 1, ] - xy[i, ]; len <- sqrt(sum(d^2)); n <- max(1, floor((len + r$gap) / (r$length + r$gap)))
+      k <- kit("barrier", xy[i, ], level, atan2(d[2], d[1]) * 180 / pi, m, root = root)
+      for (a in (seq_len(n) - 0.5) * len / n) k$box(a - r$length / 2, -7, a + r$length / 2, 7, 0, r$height, m$stone, m$kerb)
+      take(k$done())
+    }
   }
   # Handrails just inside the water's edge (land on the left), open wherever a gangway starts
   gates <- do.call(rbind, lapply(Filter(function(f) f$type %in% c("gangway", "bridge") && or(f$enabled, TRUE), cfg$fittings),
@@ -139,10 +155,17 @@ read_coast <- function(cfg) {
       if (i %in% unlist(r$skip)) next # an open lane
       draw_house(k, r$width, r$depth, style, m[[walls[1]]], m[[walls[2]]])
       if (isTRUE(r$tiled)) k$pyramid(-r$width / 2 - 14, -46, r$width / 2 + 14, r$depth + 10, 238, 318) # hipped red roof
+      for (l in r$ladders) if (l[[1]] == i) { # [house, distance back from the front]: up the wall on the "from" side
+        x <- -r$width / 2; y <- l[[2]]
+        k$ladder(x - 4, y - 14, x, y + 14, 0, 120)
+        for (z in seq(10, 106, 12)) k$box(x - 3, y - 14, x, y + 14, z, z + 3, m$frame) # pale metal, to stand out on a timber wall
+        for (s in c(-17, 14)) k$box(x - 5, y + s, x, y + s + 3, 0, 116, m$frame)
+        k$goal("roof by its ladder", x + 50, y, 116)
+      }
       gap <- pitch - r$width
       # Side fences close the gaps, except beside lanes and where "open" says so
       if (i < r$count && !(i + 1) %in% unlist(r$skip) && !i %in% unlist(r$open)) {
-        k$box(r$width / 2, 40, r$width / 2 + gap, 46, 0, 76, m$timber)
+        k$box(r$width / 2, 40, r$width / 2 + gap, 46, 0, or(r$fence, 76), m$timber)
       }
       take(k$done())
     }

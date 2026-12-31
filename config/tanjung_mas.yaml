@@ -6,7 +6,7 @@
 # Source units; x runs east, y north. Heights are above the ground.
 name: cs_tanjungmas
 width: 6720
-depth: 4840
+depth: 5400
 middle: [0, 0]
 margin: 300
 sky_height: 2700
@@ -87,9 +87,9 @@ land:                        # where shapes overlap, the first wins
   - {name: turning gap far east, kind: road, rect: [2145, -470, 2310, -330]}
   - {name: outer road, kind: road, rect: [-2400, -760, -1900, 420]}
   - {name: gate median, kind: grass, rect: [-1900, -470, 2330, -330]}
-  - {name: west street, kind: road, rect: [760, -140, 930, 1600]}
-  - {name: east street, kind: road, rect: [2145, -140, 2310, 1600]}
-  - {name: north street, kind: road, rect: [930, 1455, 2145, 1600]}
+  - {name: west street, kind: road, rect: [760, -140, 930, 1860]}
+  - {name: east street, kind: road, rect: [2145, -140, 2310, 1860]}
+  - {name: north street, kind: road, rect: [930, 1715, 2145, 1860]}
   - {name: south street west, kind: road, rect: [-730, -1190, -560, -660]}
   - {name: back street, kind: road, rect: [-560, -1190, 1230, -1040]}
   - {name: south street east, kind: road, rect: [1060, -1040, 1230, -660]}
@@ -100,15 +100,18 @@ land:                        # where shapes overlap, the first wins
   - {name: back lane, kind: road, rect: [-1150, 1000, 150, 1150]}
   - {name: tower lane, kind: road, rect: [-40, 760, 760, 1120]}
   - {name: tower yard, kind: paving, rect: [330, -60, 745, 330]}
-  - {name: drive, kind: path, rect: [1690, 460, 2145, 770]}
-  - {name: garden path, kind: path, rect: [1360, -60, 1440, 130]}
-  # From the back door north, then east to the back gate
-  - {name: back garden path, kind: path, rect: [1690, 980, 1790, 1240]}
-  - {name: back gate path, kind: path, rect: [1790, 1140, 1920, 1240]}
-  - {name: service path, kind: path, rect: [1760, 1240, 1920, 1385]}
+  - {name: east drive, kind: path, rect: [1950, 490, 2145, 825]}
+  - {name: south drive, kind: path, rect: [1238, -65, 1524, 200]}
+  - {name: front path, kind: path, rect: [1524, 50, 1790, 200]}
+  # The north courtyard: a drive from the east gate, the carport, and the way to the back gate
+  - {name: courtyard drive, kind: paving, rect: [1880, 895, 2145, 1500]}
+  - {name: carport floor, kind: paving, rect: [1500, 1170, 1880, 1495]}
+  - {name: back garden path, kind: path, rect: [1690, 980, 1790, 1170]}
+  - {name: seating floor, kind: path, rect: [1235, 980, 1442, 1495]}
+  - {name: service path, kind: path, rect: [1760, 1500, 2040, 1660]}
   - {name: gang, kind: path, rect: [930, 980, 1230, 1050]}
   - {name: pavement, kind: paving, rect: [-1900, -760, -1500, 420]}
-  - {name: everything else, kind: grass, rect: [-3900, -2900, 3900, 2900]}
+  - {name: everything else, kind: grass, rect: [-3900, -3100, 3900, 3100]}
 
 underground:                 # first listed wins; everything is at one depth
   depth: 160
@@ -118,21 +121,21 @@ underground:                 # first listed wins; everything is at one depth
     - {name: service corridor, rect: [-260, 200, 420, 310], height: 104}
     - {name: plant room, rect: [420, 180, 740, 430], height: 120, bright: 110}
     - {name: yard stairs, rect: [620, 10, 700, 180], open: true, down: north, rail: true}
-    - {name: north tunnel, rect: [560, 430, 660, 1300], height: 104}
-    - {name: tunnel to the shed, rect: [560, 1300, 1480, 1400], height: 104}
-    - {name: shed stairs, rect: [1480, 1310, 1650, 1390], open: true, down: west, rail: true}
+    - {name: north tunnel, rect: [560, 430, 660, 1560], height: 104}
+    - {name: tunnel to the shed, rect: [560, 1560, 1480, 1660], height: 104}
+    - {name: shed stairs, rect: [1480, 1570, 1650, 1650], open: true, down: west, rail: true}
 
 house_rows:                  # houses stand to the left of from -> to, facing it. skip = an open lane
   - {from: [310, -740], to: [-540, -740], count: 3, width: 250, depth: 230, tiled: true, seed: 21}
   - {from: [1040, -740], to: [440, -740], count: 2, width: 270, depth: 230, tiled: true, seed: 22}
   - {from: [2310, -740], to: [1290, -740], count: 3, width: 260, depth: 230, tiled: true, seed: 23}
   - {from: [1200, -1240], to: [-700, -1240], count: 6, width: 280, depth: 210, tiled: true, seed: 24}
-  - {from: [2360, 1520], to: [2360, -100], count: 5, width: 270, depth: 210, tiled: true, seed: 25}
-  - {from: [980, 1630], to: [2300, 1630], count: 4, width: 260, depth: 210, tiled: true, seed: 26}
+  - {from: [2360, 1790], to: [2360, -100], count: 6, width: 270, depth: 210, tiled: true, seed: 25}
+  - {from: [980, 1890], to: [2300, 1890], count: 4, width: 260, depth: 210, tiled: true, seed: 26}
   # Rooftops beyond the walls, seen from the terrace and the pool deck
-  - {from: [2720, 1820], to: [2720, -1300], count: 9, width: 280, depth: 230, tiled: true, seed: 31}
-  - {from: [3090, 1820], to: [3090, -1300], count: 9, width: 280, depth: 230, tiled: true, seed: 32}
-  - {from: [980, 2010], to: [2600, 2010], count: 5, width: 260, depth: 230, tiled: true, seed: 33}
+  - {from: [2720, 2170], to: [2720, -1300], count: 10, width: 280, depth: 230, tiled: true, seed: 31}
+  - {from: [3090, 2170], to: [3090, -1300], count: 10, width: 280, depth: 230, tiled: true, seed: 32}
+  - {from: [980, 2270], to: [2600, 2270], count: 5, width: 260, depth: 230, tiled: true, seed: 33}
   - {from: [2560, -1100], to: [1300, -1100], count: 4, width: 250, depth: 230, tiled: true, seed: 34}
   - {from: [1240, -1620], to: [-1500, -1620], count: 9, width: 270, depth: 230, tiled: true, seed: 35}
 
@@ -140,25 +143,25 @@ fittings:
   # --- The target house (Ts): gardens south, north and east; a neighbour backs onto the west
   - {type: villa, name: house, at: [1590, 590]}
   - {type: block, name: neighbour, at: [1090, 590], size: [280, 780, 148], color: cream, style: terrace}
-  - {type: block, name: second neighbour, at: [1095, 1240], size: [270, 380, 190], color: salmon, style: tiled}
-  - {type: garden_wall, from: [1230, -60], to: [1360, -60], color: dark_stone, bars: 26}
-  - {type: slat_gate, from: [1360, -60], to: [1440, -60], style: open}
-  - {type: garden_wall, from: [1440, -60], to: [2120, -60], color: dark_stone, bars: 26}
+  - {type: block, name: second neighbour, at: [1095, 1375], size: [270, 650, 190], color: salmon, style: tiled}
+  - {type: garden_wall, from: [1230, -60], to: [1276, -60], color: dark_stone, bars: 26}
+  - {type: slat_gate, from: [1290, -60], to: [1480, -60], style: open}   # to the south carport
+  - {type: garden_wall, from: [1494, -60], to: [2120, -60], color: dark_stone, bars: 26}
   - {type: garden_wall, from: [1230, -60], to: [1230, 60], color: dark_stone}
   - {type: garden_wall, from: [1230, 150], to: [1230, 200], color: dark_stone}
-  - {type: garden_wall, from: [1230, 1050], to: [1230, 1240], color: dark_stone}
-  - {type: garden_wall, from: [1230, 1240], to: [1820, 1240], color: dark_stone}
-  - {type: garden_wall, from: [1900, 1240], to: [2120, 1240], color: dark_stone}
-  - {type: garden_wall, from: [2120, -60], to: [2120, 460], color: dark_stone, bars: 26}
-  - {type: slat_gate, from: [2120, 474], to: [2120, 590]}
-  - {type: slat_gate, from: [2120, 604], to: [2120, 756], style: open}
-  - {type: garden_wall, from: [2120, 770], to: [2120, 1240], color: dark_stone, bars: 26}
+  - {type: garden_wall, from: [1230, 1050], to: [1230, 1500], color: dark_stone}
+  - {type: garden_wall, from: [1230, 1500], to: [1935, 1500], color: dark_stone}
+  - {type: garden_wall, from: [2025, 1500], to: [2120, 1500], color: dark_stone}
+  - {type: garden_wall, from: [2120, -60], to: [2120, 556], color: dark_stone, bars: 26}
+  - {type: slat_gate, from: [2120, 570], to: [2120, 806]}                 # shut, behind the family car
+  - {type: garden_wall, from: [2120, 820], to: [2120, 886], color: dark_stone, bars: 26}
+  - {type: slat_gate, from: [2120, 900], to: [2120, 1100], style: open}   # to the courtyard
+  - {type: garden_wall, from: [2120, 1114], to: [2120, 1500], color: dark_stone, bars: 26}
+  - {type: carport, name: courtyard carport, at: [1700, 1365], size: [380, 230, 106]}
   - {type: garden_wall, from: [950, -60], to: [1230, -60], color: white}
   - {type: garden_wall, from: [950, -60], to: [950, 40], color: white}
   - {type: garden_wall, from: [950, 150], to: [950, 200], color: white}
-  - {type: bed, at: [1300, 155], angle: 90, size: [70, 50], style: low}
   - {type: bed, at: [1860, -10], size: [260, 50]}
-  - {type: bed, at: [1420, 1206], size: [300, 44]}
   # --- The estate gate (CTs start outside it)
   - {type: gate, at: [-1500, -400], angle: 270, text: TANJUNG MAS RAYA}
   - {type: garden_wall, from: [-1500, -60], to: [-1500, 90]}
@@ -174,7 +177,7 @@ fittings:
   - {type: garden_wall, from: [-1500, -60], to: [-1290, -60]}
   - {type: garden_wall, from: [-1200, -60], to: [745, -60]}
   - {type: garden_wall, from: [745, -60], to: [745, 770]}   # one gate only, to the north: the yard stairs are too close for another
-  - {type: garden_wall, from: [745, 880], to: [745, 1600]}
+  - {type: garden_wall, from: [745, 880], to: [745, 1610]}
   - {type: block, name: mall, at: [-720, 665], size: [800, 670, 420], color: grey}
   - {type: flats, name: prime tower, at: [530, 530], size: [400, 460, 1500], style: nest} # sniper's window, third floor east
   - {type: flats, name: elegance tower, at: [375, 1200], size: [450, 400, 1900]}
@@ -184,7 +187,7 @@ fittings:
   - {type: catwalk, name: tower ledge, from: [330, 266], to: [740, 266], size: [64, 150], style: ledge}
   # Out of the sniper's window, down, and a jump over the street to the neighbour's flat roof
   - {type: fire_escape, name: fire escape, at: [730, 395], size: [80, 262, 176]}
-  - {type: shed, name: service shed, at: [1600, 1350], size: [320, 160, 124], color: grey, text: SERVICE, doors: [[e, 0, 64]]}
+  - {type: shed, name: service shed, at: [1600, 1610], size: [320, 160, 124], color: grey, text: SERVICE, doors: [[e, 0]]}
   # --- Underground
   - {type: columns, at: [-620, 280], size: [220, 230, 3, 2, 120, 160]}
   - {type: plant, at: [500, 390], size: [160]}
@@ -230,10 +233,13 @@ props:
   - {model: models/props/de_nuke/car_nuke_red.mdl, at: [890, 560], angle: 0, radius: 100}
   - {model: models/props/de_nuke/car_nuke.mdl, at: [805, 1200], angle: 180, radius: 100}
   - {model: models/props/de_nuke/car_nuke_black.mdl, at: [2265, 250], angle: 0, radius: 100}
-  - {model: models/props/cs_militia/van.mdl, at: [2190, 1100], angle: 181, radius: 120}
-  - {model: models/props/de_nuke/car_nuke.mdl, at: [1460, 1560], angle: 90, radius: 100}
-  # The family car on the drive
-  - {model: models/props/de_nuke/car_nuke_red.mdl, at: [2050, 370], angle: 0, radius: 100}
+  - {model: models/props/cs_militia/van.mdl, at: [2190, 1420], angle: 181, radius: 120}
+  - {model: models/props/de_nuke/car_nuke.mdl, at: [1460, 1790], angle: 90, radius: 100}
+  # The family's cars, one or two under each carport
+  - {model: models/props/de_nuke/car_nuke_red.mdl, at: [2045, 700], angle: 0, radius: 100}
+  - {model: models/props/de_nuke/car_nuke_black.mdl, at: [1325, 85], angle: 180, radius: 100}
+  - {model: models/props/de_nuke/car_nuke.mdl, at: [1605, 1362], angle: 0, radius: 100}
+  - {model: models/props/cs_militia/van.mdl, at: [1805, 1372], angle: 181, radius: 120}
   # Service road and lanes
   - {model: models/props/de_nuke/truck_nuke.mdl, at: [-560, 230], angle: 90, radius: 160}
   - {model: models/props/de_nuke/truck_nuke.mdl, at: [-1230, 760], angle: 0, radius: 160}
@@ -247,27 +253,22 @@ props:
   - {model: models/props/cs_militia/van.mdl, at: [-400, 90], z: -160, angle: 92, radius: 120}
   - {model: models/props/de_nuke/car_nuke_red.mdl, at: [-700, 60], z: -160, angle: 90, radius: 100}
   - {model: models/props/cs_office/shelves_metal.mdl, at: [60, 292], z: -160, angle: 270, radius: 30}
-  - {model: models/props/de_train/barrel.mdl, at: [950, 1320], z: -160, radius: 16}
+  - {model: models/props/de_train/barrel.mdl, at: [950, 1580], z: -160, radius: 16}
   # Gardens
-  - {model: models/props/de_inferno/pot_big.mdl, at: [1590, 90], radius: 34}
-  - {model: models/props/de_inferno/potted_plant1.mdl, at: [1410, 165], radius: 26}
-  - {model: models/props/de_inferno/claypot02.mdl, at: [1978, 750], radius: 22}
-  - {model: models/props/de_inferno/claypot01.mdl, at: [2000, 770], radius: 18}
+  - {model: models/props/de_inferno/pot_big.mdl, at: [1992, 165], radius: 34}
+  - {model: models/props/de_inferno/claypot02.mdl, at: [1974, 440], radius: 22}
+  - {model: models/props/de_inferno/claypot01.mdl, at: [1992, 415], radius: 18}
   - {model: models/props/de_inferno/largebush05.mdl, at: [2040, 60], radius: 50, solid: 0}
-  - {model: models/props/de_inferno/largebush05.mdl, at: [2060, 1020], radius: 50, solid: 0}
-  - {model: models/props/de_inferno/largebush03.mdl, at: [1280, 1160], radius: 50, solid: 0}
-  - {model: models/props/cs_militia/fern01.mdl, at: [1500, 30], z: 30, radius: 40, solid: 0}
-  - {model: models/props/cs_militia/fern01.mdl, at: [1290, -10], z: 30, angle: 50, radius: 40, solid: 0}
-  - {model: models/props/cs_militia/fern01.mdl, at: [2000, 1190], z: 30, angle: 120, radius: 40, solid: 0}
-  - {model: models/props/de_inferno/bench_wood.mdl, at: [1390, 1025], angle: 90, radius: 50}
+  - {model: models/props/cs_militia/fern01.mdl, at: [1790, -10], z: 30, radius: 40, solid: 0}
+  - {model: models/props/cs_militia/fern01.mdl, at: [1940, -10], z: 30, angle: 50, radius: 40, solid: 0}
+  - {model: models/props/de_inferno/tree_small.mdl, at: [2094, 130], radius: 16}
   - {model: models/props/de_tides/patio_table.mdl, at: [2010, 130], radius: 44}
   - {model: models/props/cs_militia/mailbox01.mdl, at: [2105, 450], angle: 0, radius: 12}
 
 tree_lines:
   # Mango trees in the gardens
-  - {from: [2094, 130], to: [2094, 1080], every: 950, model: models/props/de_inferno/tree_small.mdl, radius: 16}
-  - {from: [1290, 1166], to: [1480, 1166], every: 190, model: models/props/de_inferno/tree_small.mdl, radius: 16}
-  - {from: [1060, 60], to: [1520, 5], every: 460, model: models/props/de_inferno/tree_small.mdl, radius: 16}
+  - {from: [2090, 1190], to: [2090, 1460], every: 135, model: models/props/de_inferno/tree_small.mdl, radius: 16} # taller than the carport beside them
+  - {from: [1060, 60], to: [1640, -20], every: 580, model: models/props/de_inferno/tree_small.mdl, radius: 16}
   # Street and mall trees
   - {from: [-1440, 480], to: [-1440, 1300], every: 270, model: models/props/de_inferno/tree_small.mdl, radius: 16}
   - {from: [-1000, 1300], to: [0, 1300], every: 330, model: models/props/de_inferno/tree_small.mdl, radius: 16}
@@ -278,15 +279,15 @@ fence:                       # the edge of the map: the estate's own boundary wa
   style: wall
   height: 130
   bars: 36
-  points: [[-2400, -760], [-2400, 440], [-1510, 440], [-1510, 1610], [2330, 1610], [2330, -690], [1240, -690], [1240, -1210], [-745, -1210],
+  points: [[-2400, -760], [-2400, 440], [-1510, 440], [-1510, 1610], [745, 1610], [745, 1870], [2330, 1870], [2330, -690], [1240, -690], [1240, -1210], [-745, -1210],
     [-745, -690], [-1510, -690], [-1510, -760], [-2400, -760]]
 
 hostages:
-  - {name: study, at: [[1350, 300, 8], [1400, 240, 8]], facing: 90}
+  - {name: study, at: [[1260, 240, 8], [1302, 240, 8]], facing: 90}
   - {name: upstairs, at: [[1730, 820, 148], [1790, 870, 148]], facing: 200}
 
 rescue: {at: [-1880, -400], size: [460, 420]}
 
 spawns:                      # "size" is the buy zone
-  t:  {at: [1600, 600], groups: [[1770, 310], [1740, 1090]], rows: 2, cols: 4, spacing: 64, facing: 180, size: [900, 1120]}
+  t:  {at: [1665, 720], groups: [[1770, 310], [1740, 1090]], rows: 2, cols: 4, spacing: 64, facing: 180, size: [880, 1540]}
   ct: {at: [-1880, -400], rows: 4, cols: 4, spacing: 84, facing: 0, size: [640, 560]}

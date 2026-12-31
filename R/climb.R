@@ -30,12 +30,12 @@ climb_area <- function(cfg, goals, step) {
   for (b in cfg$blocks) {
     if (max(b$xy[, 1]) < lo[1] - 16 || min(b$xy[, 1]) > hi[1] + 16 ||
         max(b$xy[, 2]) < lo[2] - 16 || min(b$xy[, 2]) > hi[2] + 16) next
-    near <- which(xy[, 1] > min(b$xy[, 1]) - 22 & xy[, 1] < max(b$xy[, 1]) + 22 &
-                  xy[, 2] > min(b$xy[, 2]) - 22 & xy[, 2] < max(b$xy[, 2]) + 22)
+    near <- which(xy[, 1] > min(b$xy[, 1]) - 32 & xy[, 1] < max(b$xy[, 1]) + 32 &
+                  xy[, 2] > min(b$xy[, 2]) - 32 & xy[, 2] < max(b$xy[, 2]) + 32)
     if (!length(near)) next
     p <- xy[near, , drop = FALSE]
     inside <- rep(TRUE, nrow(p))
-    reach <- if (b$kind == "ladder") 22 else 16 # ladders: touching, allowing for the grid
+    reach <- if (b$kind == "ladder") 30 else 16 # ladders: touching, allowing for the grid
     for (i in seq_len(nrow(b$xy))) {
       a <- b$xy[i, ]
       d <- b$xy[i %% nrow(b$xy) + 1, ] - a

@@ -182,9 +182,9 @@ signs:                      # painted on a wall; z is above the ground
   - {texture: "cstrike/{sitea", at: [-6, -45.65], z: 27}   # warren's north skirt
 
 spawns:                     # "size" is the buy zone
-  t:  {at: [71, 28], rows: 4, cols: 4, spacing: 72, facing: 120, size: [540, 460]}   # south verge
+  t:  {at: [71, 25], rows: 4, cols: 4, spacing: 72, facing: 120, size: [540, 460]}   # south verge
   # On the slope between the high path and the oval, midway between the sites
-  ct: {at: [-21.6, 57], rows: 8, cols: 2, spacing: 68, facing: 0, size: [420, 640]}
+  ct: {at: [-21.6, 60.5], rows: 8, cols: 2, spacing: 68, facing: 0, size: [420, 640]}
 
 fence:
   enabled: true
@@ -204,17 +204,15 @@ thicket:                    # Ken's red outline: too dense to walk through
   area: [[48, 90], [56, 78], [54, 60], [49, 40], [45, 22], [47, 6], [62, -8], [60, -30], [49, -63], [42, -92],
          [30, -108], [18, -104], [20, -90], [36, -66], [46, -40], [43, -17], [27, 10], [28, 29], [40, 52], [43, 76]]
   clearings:
-    - {at: [40, 25], radius: 150}
     - {at: [51, -26], radius: 170}
     - {at: [31, -90], radius: 140}
   trails:                   # ways through, from the south path
-    - [[49, 18], [40, 25], [33, 36]]
     - [[64, -32], [51, -26], [41, -30], [33, -38]]
     - [[40, -93], [31, -90], [22, -80]]
   seed: 7
   spacing: 150
   radius: 88
-  height: 96
+  height: 190               # the CTs' hill is 5 m higher: lower than this and they shoot over it
   model: models/props/de_inferno/bushgreenbig.mdl
   fade: 2600                # bushes vanish beyond this; the green mounds stay
   trees: 40
@@ -247,10 +245,10 @@ hedges:                     # same shrubs, taller
     height: 185
   # Balance: cover for the Ts between the south path and the bridge
   - area: [[38, 113], [38, 114], [39, 114], [39, 113]]
-    also_at: [[38, 113.5], [41.2, 92.5], [44, 86.3]]
+    also_at: [[38, 113.5], [41.2, 92.5], [42.7, 89.4], [44, 86.3], [45.2, 82.8], [46.2, 79.6]]
     seed: 32
     spacing: 130
-    height: 100
+    height: 190
 
 trees:
   seed: 1
