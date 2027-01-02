@@ -5,7 +5,7 @@
 in_view <- function(cfg, eye, points, skip = character(), trees = FALSE) {
   clear <- rep(TRUE, nrow(points))
   dir <- sweep(points, 2, eye)
-  solids <- Filter(function(b) !b$kind %in% c("pane", "ladder") && !b$name %in% skip, cfg$blocks)
+  solids <- Filter(function(b) !b$kind %in% c("pane", "ladder", "water") && !b$name %in% skip, cfg$blocks)
   if (!is.null(cfg$land_level)) { # the ground itself
     half <- c(cfg$width, cfg$depth) / 2 + cfg$margin
     solids <- c(solids, list(list(kind = "ground", xy = rect_xy(c(-half, half)), z0 = cfg$land_level - 16, z1 = cfg$land_level - 0.1)))

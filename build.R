@@ -13,10 +13,10 @@ dir.create("output", showWarnings = FALSE)
 cfg <- read_layout(config[1])
 bad <- check_layout(cfg)
 if (length(bad)) stop("Layout problems:\n", paste(bad, collapse = "\n"))
-routes <- route_report(cfg)
+routes <- if (is.null(cfg$storeys)) route_report(cfg) else level_routes(cfg)
 message("Seconds to run to each ", if (length(cfg$hostages)) "pair of hostages, from each spawn and the rescue zone:" else "bomb site, from each spawn:")
 message(paste(utils::capture.output(print(round(routes$seconds, 1))), collapse = "\n"))
-message(sprintf("Longest open view: %.0f m (trees ignored)", routes$longest_view_m))
+if (!is.na(routes$longest_view_m)) message(sprintf("Longest open view: %.0f m (trees ignored)", routes$longest_view_m))
 if (any(!is.finite(routes$seconds))) stop("A bomb site or hostage can't be reached on foot")
 defenders <- if (length(cfg$hostages)) "t" else "ct"
 if (any(routes$seconds[defenders, ] >= routes$seconds[setdiff(c("t", "ct"), defenders), ])) {
@@ -34,10 +34,11 @@ if (length(gone)) stop("Not in the stock game:\n", paste(gone, collapse = "\n"))
 path <- file.path("output", paste0(cfg$name, ".vmf"))
 writeLines(vmf, path)
 draw_preview(cfg, sub("vmf$", "png", path))
+if (!is.null(cfg$storeys)) draw_decks(cfg, sub(".vmf", "_decks.png", path, fixed = TRUE))
 leafy <- vapply(c(cfg$trees$models, cfg$trees$bush_models), `[[`, "", "model")
 bsp <- compile_map(path, final = "--final" %in% flags, leafy = as.character(leafy),
                    fitted = !is.null(cfg$surfaces))
-if (!is.null(cfg$surfaces)) {
+if (length(cfg$surfaces)) {
   pits <- missing_ground(bsp, cfg)
   if (nrow(pits)) stop(nrow(pits), " pieces of ground have no visible top, first at ", paste(round(pits[1, ]), collapse = " "))
 }

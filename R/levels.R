@@ -14,13 +14,14 @@ walk_levels <- function(cfg, step = 16, climb = 18, drop = 230) {
     k <- length(cell) + 1
     cell[[k]] <<- i; bottom[[k]] <<- rep_len(z0, length(i)); top[[k]] <<- rep_len(z1, length(i)); leap[[k]] <<- rep(jump, length(i))
   }
-  solid_ground <- rep(TRUE, n) # the ground is a slab with holes where the ways down are
-  for (w in seq_len(nrow(cfg$wells))) {
+  solid_ground <- if (is.null(cfg$dry)) rep(TRUE, n) else cfg$ground(xy) > cfg$dry # the ground is a slab with holes where the ways down are
+  for (w in seq_len(NROW(cfg$wells))) {
     r <- cfg$wells[w, ]
     solid_ground[xy[, 1] > r[1] + 15.9 & xy[, 1] < r[3] - 15.9 & xy[, 2] > r[2] + 15.9 & xy[, 2] < r[4] - 15.9] <- FALSE
   }
   add(which(solid_ground), cfg$land_level - 32, cfg$land_level)
   for (b in cfg$blocks) {
+    if (b$kind == "water") next # waded through
     grow <- if (b$kind == "ladder") 30 else 16
     ix <- which(gx > min(b$xy[, 1]) - 32 & gx < max(b$xy[, 1]) + 32)
     iy <- which(gy > min(b$xy[, 2]) - 32 & gy < max(b$xy[, 2]) + 32)
@@ -45,6 +46,11 @@ walk_levels <- function(cfg, step = 16, climb = 18, drop = 230) {
       z1 <- b$tops[1] + f * rise
       g <- pmin(1, pmax(0, f - sign(rise) * 32 * sum(abs(run)) / len))
       z0 <- b$bottoms[1] + g * (b$bottoms[2] - b$bottoms[1])
+    }
+    if (identical(b$shape, "pyramid")) { # four faces up to the tip (square to the map)
+      lo <- apply(b$xy, 2, min); hi <- apply(b$xy, 2, max); mid <- (lo + hi) / 2
+      out <- pmax(pmax(0, abs(xy[near, 1] - mid[1]) - 16) / (hi[1] - mid[1]), pmax(0, abs(xy[near, 2] - mid[2]) - 16) / (hi[2] - mid[2]))
+      z1 <- b$z0 + (1 - pmin(1, out)) * (b$z1 - b$z0)
     }
     add(near, z0, z1, isTRUE(b$jump))
   }
@@ -116,4 +122,26 @@ level_report <- function(cfg, goals = cfg$goals, w = walk_levels(cfg)) {
   if (any(!is.na(to))) secs[!is.na(to), ] <- t(igraph::distances(w$graph, from, to[!is.na(to)], mode = "out", weights = w$length)) / 250
   data.frame(place = vapply(goals, `[[`, "", "name"), exists = !is.na(to), reachable = is.finite(secs[, 2]) & is.finite(secs[, 1]),
              ct = round(secs[, 1], 1), t = round(secs[, 2], 1))
+}
+
+# The same summary as route_report(), for maps where people move between decks: seconds from
+# each start to each bomb site, or to each pair of hostages and for the walk back to the rescue zone (no ladders)
+level_routes <- function(cfg, w = walk_levels(cfg)) {
+  sp <- cfg$spawn_points
+  from <- lapply(split(sp, sp$team), function(s) { i <- which.min((s$x - mean(s$x))^2 + (s$y - mean(s$y))^2); c(s$x[i], s$y[i], s$z[i] - 10) })
+  spot <- function(p) { i <- level_spot(w, p); if (is.na(i)) stop("Nowhere to stand at ", paste(round(p), collapse = ", ")); i }
+  way <- function(a, b, w) igraph::distances(w$graph, a, b, mode = "out", weights = w$length)[1, 1] / 250
+  if (!length(cfg$hostages)) {
+    sites <- Filter(function(g) startsWith(g$name, "bomb site"), cfg$goals)
+    out <- vapply(sites, function(g) c(ct = way(spot(from$ct), spot(c(g$xy, g$z)), w), t = way(spot(from$t), spot(c(g$xy, g$z)), w)), c(0, 0))
+    colnames(out) <- vapply(sites, `[[`, "", "name")
+    return(list(seconds = out, longest_view_m = NA))
+  }
+  on_foot <- cfg; on_foot$blocks <- Filter(function(b) b$kind != "ladder", cfg$blocks)
+  f <- walk_levels(on_foot)
+  r <- cfg$rescue$rect
+  out <- vapply(cfg$hostages, function(h) c(ct = way(spot(from$ct), spot(h$at[[1]]), w), t = way(spot(from$t), spot(h$at[[1]]), w),
+    rescue = way(level_spot(f, h$at[[1]]), level_spot(f, c(mean(r[c(1, 3)]), mean(r[c(2, 4)]), if (is.null(cfg$rescue$z)) cfg$land_level else cfg$rescue$z)), f)), c(0, 0, 0))
+  colnames(out) <- vapply(cfg$hostages, `[[`, "", "name")
+  list(seconds = out, longest_view_m = NA)
 }

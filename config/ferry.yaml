@@ -1,0 +1,156 @@
+# A car ferry out on the open sea, as a bomb map. Invented, after a labelled cutaway Ken supplied:
+# pirates climb aboard from inflatable boats while the CTs land by helicopter.
+#
+# Source units; x runs from the bow (west) to the stern, y north. Heights are above the lower car
+# deck; the sea is 120 below it. The ferry is drawn in R/ferry_fittings.R; this file places it, its
+# cargo, the boats and the people.
+name: de_ferry
+width: 4300
+depth: 1700
+middle: [90, 0]
+margin: 3000                 # open sea all round, with a distant copy of it beyond
+sky_height: 2000
+wall_height: 8
+skyname: sky_day02_02
+land_level: 568              # no land here: only the height of the lower car deck above the sea bed
+water: {level: 448, material: nature/water_coast01, dry: [-310, -410, 1510, 410], horizon: true}   # dry = the engine room
+fog: {color: 174 177 179, start: 3000, end: 25000}
+
+storeys: {the boats: -114, engine room: -260, catwalks: -130, lower car deck: 0, upper car deck: 160, lounge and shops: 320, open deck: 472, bridge: 624}
+
+materials:
+  ground: de_dust/groundsand03       # sea bed
+  boundary: nature/dirtfloor003a
+  rocks: nature/rockwall010b
+  quay: concrete/concretewall010a
+  kerb: concrete/concretefloor011a
+  glass: glass/offwndwb
+  window: de_nuke/nukwindowa
+  glow: lights/white001
+  glow_dim: lights/white001
+  beam: metal/metalwall042a
+  roof: metal/metalwall032a
+  # Outside
+  hull: de_chateau/cnstrcttarpb
+  white: plaster/offwllb
+  red: metal/metalwall013a
+  navy: de_chateau/cnstrcttarpb
+  orange: wood/woodwall014a
+  yellow: halflife/c3a2b_reac
+  green: props/metalbox003a
+  steel: de_nuke/nuke_metalfloor_01
+  grate: metal/metalgrate013a
+  grey: concrete/concretewall010a
+  dark: metal/metalhull003a
+  black: halflife/black
+  louvre: metal/metalwall089a
+  deck: wood/woodfloor005a
+  deck_light: wood/woodwall009a
+  pad: tile/tilefloor019a
+  court: props/carpetfloor003a
+  tiles: tile/tilewall006a
+  pool: nature/water_canals_cheap001
+  canvas: metal/metalwall042a
+  brick: brick/brickwall031a
+  rust: metal/metalwall042a
+  paving: concrete/concretefloor001a
+  # Inside
+  wall: plaster/prodwllb
+  panel: wood/offdesktop
+  polished: wood/offdesktop
+  wine: props/carpetfloor001a
+  door: cs_havana/woodm
+  ceiling: plaster/offwllb
+  carpet: carpet/offflrb
+  carpet_red: props/carpetfloor001a
+  rug: carpet/offflra
+  marble: tile/tilefloor011a
+  marble_light: tile/tilefloor012a
+  wood: wood/woodfloor007a
+  stair: props/carpetfloor001a
+  stage: wood/woodfloor007a
+  curtain: de_chateau/curtain01a
+  brass: metal/metalwall086a
+  baize: props/carpetfloor003a
+  soil: nature/dirtfloor012a
+  tiles_dark: tile/tilefloor020a
+  chart: carpet/offflra
+  road: concrete/concretefloor009a
+  green_deck: tile/tilefloor019a
+  plate: de_nuke/nuke_metalfloor_01
+  plank: wood/woodwall009a
+  engine: props/metalbox003a
+  engine_blue: metal/metalwall042a
+  engine_wall: metal/metalwall032a
+  pipe_grey: metal/metalwall089a
+  heli: metal/metalhull003a     # charcoal
+  rubber: halflife/black
+
+fittings:
+  - {type: ferry, name: ferry, at: [0, 0], text: SOUTHERN STAR}
+  # The pirates' boats, under the four ladders
+  - {type: dinghy, name: boat 1, at: [-1000, -491], up: -120}
+  - {type: dinghy, name: boat 2, at: [-740, -491], up: -120}
+  - {type: dinghy, name: boat 3, at: [-1000, 491], up: -120}
+  - {type: dinghy, name: boat 4, at: [-740, 491], up: -120}
+  # Lower car deck: containers and trailers. size = height it stands at
+  # (keep the lane at the foot of the ramp clear: x -120 to 140, y -404 to -140)
+  - {type: container, at: [345, -368], color: red}
+  - {type: container, at: [345, -368], size: [126], angle: 2, color: navy}
+  - {type: container, at: [380, -168], color: green}
+  - {type: semi, at: [40, 70], color: white}
+  - {type: container, at: [1180, -368], color: navy}
+  - {type: container, at: [1180, -368], size: [126], color: red}
+  - {type: semi, at: [1190, -138], color: orange}
+  - {type: semi, at: [1700, -370], color: white}
+  - {type: container, at: [1740, -190], color: green}
+  - {type: container, at: [1740, -20], color: red}
+  - {type: container, at: [1740, -20], size: [126], angle: -2, color: orange}
+
+props:                       # z = the deck it stands on
+  # Lower car deck, open side
+  - {model: models/props/de_nuke/crate_large.mdl, at: [612, -372], z: 0, angle: 5, radius: 48}
+  - {model: models/props/cs_militia/van.mdl, at: [400, 60], z: 0, angle: 90, radius: 90}
+  - {model: models/props/de_nuke/car_nuke_red.mdl, at: [800, -342], z: 0, angle: 90, radius: 80}
+  - {model: models/props/cs_militia/van.mdl, at: [802, -188], z: 0, angle: 90, radius: 80}
+  - {model: models/props/de_nuke/crate_small.mdl, at: [648, -180], z: 0, angle: 12, radius: 34}
+  - {model: models/props/cs_assault/forklift.mdl, at: [1010, 20], z: 0, angle: 70, radius: 60}
+  - {model: models/props/de_train/pallet_barrels.mdl, at: [920, 110], z: 0, angle: 20, radius: 34}
+  - {model: models/props/de_tides/truck.mdl, at: [1402, -20], z: 7, angle: 180, radius: 90}
+  - {model: models/props/de_nuke/truck_nuke.mdl, at: [-700, 60], z: 0, angle: 90, radius: 120}
+  - {model: models/props/de_nuke/crate_large.mdl, at: [-650, -180], z: 0, angle: 8, radius: 48}
+  # Lower car deck, under the upper one: two lanes of cars
+  - {model: models/props/de_nuke/car_nuke.mdl, at: [-380, 385], z: 0, angle: 90, radius: 80}
+  - {model: models/props/de_nuke/car_nuke_black.mdl, at: [-130, 385], z: 0, angle: 90, radius: 80}
+  - {model: models/props/cs_militia/van.mdl, at: [130, 383], z: 0, angle: 90, radius: 80}
+  - {model: models/props/de_nuke/car_nuke_red.mdl, at: [390, 385], z: 0, angle: 90, radius: 80}
+  - {model: models/props/cs_militia/car_militia.mdl, at: [640, 385], z: 0, angle: 90, radius: 80}
+  - {model: models/props/de_nuke/car_nuke.mdl, at: [1150, 385], z: 0, angle: 270, radius: 80}
+  - {model: models/props/de_train/utility_truck.mdl, at: [1420, 380], z: 2, angle: 0, radius: 80}
+  - {model: models/props/de_nuke/car_nuke_black.mdl, at: [1690, 385], z: 0, angle: 90, radius: 80}
+  - {model: models/props/cs_militia/car_militia.mdl, at: [-260, 225], z: 0, angle: 90, radius: 80}
+  - {model: models/props/de_nuke/car_nuke_black.mdl, at: [200, 225], z: 0, angle: 90, radius: 80}
+  - {model: models/props/de_nuke/car_nuke.mdl, at: [520, 225], z: 0, angle: 90, radius: 80}
+  - {model: models/props/cs_militia/van.mdl, at: [1040, 225], z: 0, angle: 90, radius: 80}
+  - {model: models/props/de_nuke/car_nuke_red.mdl, at: [1560, 225], z: 0, angle: 90, radius: 80}
+  # Upper car deck
+  - {model: models/props/de_nuke/car_nuke_black.mdl, at: [-785, -378], z: 160, angle: 90, radius: 80}
+  - {model: models/props/de_train/utility_truck.mdl, at: [-700, 375], z: 162, angle: 0, radius: 80}
+  - {model: models/props/de_nuke/car_nuke_red.mdl, at: [-430, 385], z: 160, angle: 90, radius: 80}
+  - {model: models/props/cs_militia/van.mdl, at: [-170, 383], z: 160, angle: 90, radius: 80}
+  - {model: models/props/de_nuke/car_nuke.mdl, at: [90, 385], z: 160, angle: 90, radius: 80}
+  - {model: models/props/de_nuke/car_nuke_black.mdl, at: [590, 385], z: 160, angle: 90, radius: 80}
+  - {model: models/props/cs_militia/car_militia.mdl, at: [840, 385], z: 160, angle: 90, radius: 80}
+  - {model: models/props/de_nuke/car_nuke_red.mdl, at: [1100, 385], z: 160, angle: 90, radius: 80}
+  - {model: models/props/cs_militia/van.mdl, at: [1400, 383], z: 160, angle: 90, radius: 80}
+  - {model: models/props/de_nuke/car_nuke.mdl, at: [350, 215], z: 160, angle: 90, radius: 80}
+  - {model: models/props/de_nuke/car_nuke_black.mdl, at: [1250, 215], z: 160, angle: 90, radius: 80}
+
+bomb_sites:                  # floor = the deck it is on
+  - {name: a, at: [790, -267], size: [340, 274], floor: 0, stand: [800, -270]}
+  - {name: b, at: [1080, 0], size: [380, 220], floor: -260, stand: [1060, 20]}
+
+spawns:                      # Ts sit in line: the side tubes are too close for two abreast, and a start touching one is refused by the game
+                             # "size" is the buy zone, "tall" how high it reaches
+  t:  {at: [-870, 0], groups: [[-1012, -491], [-752, -491], [-1012, 491], [-752, 491]], rows: 1, cols: 4, spacing: 36, facing: 0, size: [560, 1160], floor: -114, tall: 108}
+  ct: {at: [1640, 0], rows: 2, cols: 8, spacing: 46, facing: 180, size: [560, 420], floor: 488}

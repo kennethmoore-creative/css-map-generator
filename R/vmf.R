@@ -164,3 +164,25 @@ entity <- function(id, classname, ..., brush = "") {
   sprintf('entity\n{\n"id" "%d"\n%s%s}\n', id(),
           paste0('"', names(kv), '" "', kv, '"\n', collapse = ""), brush)
 }
+
+# A solid between two level outlines with the same number of corners: ship's bows, funnels.
+# Sides that aren't flat are split along whichever diagonal bulges outwards.
+loft <- function(id, bottom, top_xy, z0, z1, side, top = side) {
+  n <- nrow(bottom)
+  stopifnot(n == nrow(top_xy), z1 > z0, all(turns(bottom) > 0), all(turns(top_xy) > 0))
+  lo <- function(i) c(bottom[i, ], z0)
+  hi <- function(i) c(top_xy[i, ], z1)
+  cross <- function(a, b) c(a[2] * b[3] - a[3] * b[2], a[3] * b[1] - a[1] * b[3], a[1] * b[2] - a[2] * b[1])
+  walls <- unlist(lapply(seq_len(n), function(i) {
+    j <- i %% n + 1
+    d <- top_xy[j, ] - top_xy[i, ]
+    face <- function(...) side_text(id, list(...), side, c(d / sqrt(sum(d^2)), 0), c(0, 0, -1))
+    out <- cross(hi(j) - lo(i), hi(i) - lo(i))
+    above <- sum(out * (lo(j) - lo(i))) / sqrt(sum(out^2)) # how far the fourth corner is off the plane of the others
+    if (abs(above) < 0.01) face(lo(i), hi(i), hi(j))
+    else if (above < 0) c(face(lo(i), hi(i), hi(j)), face(lo(i), hi(j), lo(j)))
+    else c(face(lo(i), hi(i), lo(j)), face(hi(i), hi(j), lo(j)))
+  }))
+  solid_text(id, c(side_text(id, list(hi(3), hi(2), hi(1)), top, c(1, 0, 0), c(0, -1, 0)),
+                   side_text(id, list(lo(1), lo(2), lo(3)), side, c(1, 0, 0), c(0, -1, 0)), walls))
+}

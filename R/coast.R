@@ -3,10 +3,11 @@
 # ground; shores, houses and structures stand on it. Designs are in R/coast_fittings.R.
 # Coordinates are Source units, x east and y north. Shapes with "frame" use that
 # frame's own axes instead (for the pier: x out along it, y to its left).
+# With no "land" at all it is open sea, and land_level is only the height things are measured from.
 
 read_coast <- function(cfg) {
   or <- function(x, default) if (is.null(x)) default else x
-  check_keys(cfg$land, c("name", "kind", "shape", "rect", "line", "width", "circle", "frame", "fall"))
+  check_keys(cfg[["land"]], c("name", "kind", "shape", "rect", "line", "width", "circle", "frame", "fall"))
   check_keys(cfg$shores, c("points", "line", "width", "frame", "style", "seed", "raise", "lawn"))
   check_keys(cfg$railings, c("points", "frame"))
   check_keys(cfg$barriers, c("points", "frame", "length", "gap", "height"))
@@ -38,18 +39,19 @@ read_coast <- function(cfg) {
   band <- function(xy, width) {
     sf::st_buffer(sf::st_linestring(xy), width / 2, endCapStyle = "FLAT", joinStyle = "MITRE", mitreLimit = 3)
   }
-  shapes <- lapply(cfg$land, function(l) {
+  shapes <- lapply(cfg[["land"]], function(l) {
     sf::st_sfc(if (!is.null(l$line)) band(place(l$line, l$frame), l$width)
       else if (!is.null(l$circle)) poly(sweep(ngon_xy(c(0, 0), l$circle[[3]], 24), 2, -place(unlist(l$circle)[1:2], l$frame)))
       else if (!is.null(l$rect)) poly(place(split(rect_xy(unlist(l$rect)), 1:4), l$frame))
       else poly(place(l$shape, l$frame)))
   })
-  names(shapes) <- vapply(cfg$land, `[[`, "", "name")
+  names(shapes) <- vapply(cfg[["land"]], `[[`, "", "name")
   if (anyDuplicated(names(shapes))) stop("Two areas of land share a name")
-  land <- sf::st_union(do.call(c, unname(shapes)))
+  ocean <- !length(cfg[["land"]])
+  land <- if (ocean) sf::st_sfc(sf::st_polygon()) else sf::st_union(do.call(c, unname(shapes)))
 
   # Beaches fall away from the first edge of their shape
-  falls <- lapply(Filter(function(l) !is.null(l$fall), cfg$land), function(l) {
+  falls <- lapply(Filter(function(l) !is.null(l$fall), cfg[["land"]]), function(l) {
     xy <- place(l$shape, l$frame)
     d <- (xy[2, ] - xy[1, ]) / sqrt(sum((xy[2, ] - xy[1, ])^2))
     n <- c(d[2], -d[1])
@@ -92,8 +94,8 @@ read_coast <- function(cfg) {
     used <<- if (is.null(used)) s else sf::st_union(used, s)
     own
   })
-  tiles <- jigsaw(rev(layers), whole, "sea", grid = cfg$ground_grid)
-  kinds <- vapply(cfg$land, `[[`, "", "kind")
+  tiles <- if (!ocean) jigsaw(rev(layers), whole, "sea", grid = cfg$ground_grid)
+  kinds <- vapply(cfg[["land"]], `[[`, "", "kind")
   cfg$surfaces <- lapply(unique(kinds), function(k) {
     if (is.null(cfg$ground_kinds[[k]])) stop("Unknown kind of ground: ", k)
     list(kind = k, material = cfg$ground_kinds[[k]], pieces = unlist(unname(tiles[names(shapes)[kinds == k]]), recursive = FALSE))
@@ -157,9 +159,9 @@ read_coast <- function(cfg) {
       if (isTRUE(r$tiled)) k$pyramid(-r$width / 2 - 14, -46, r$width / 2 + 14, r$depth + 10, 238, 318) # hipped red roof
       for (l in r$ladders) if (l[[1]] == i) { # [house, distance back from the front]: up the wall on the "from" side
         x <- -r$width / 2; y <- l[[2]]
-        k$ladder(x - 4, y - 14, x, y + 14, 0, 120)
+        k$ladder(x - 6, y - 14, x, y + 14, 0, 120) # must stick out past its rails, or nobody can touch it
         for (z in seq(10, 106, 12)) k$box(x - 3, y - 14, x, y + 14, z, z + 3, m$frame) # pale metal, to stand out on a timber wall
-        for (s in c(-17, 14)) k$box(x - 5, y + s, x, y + s + 3, 0, 116, m$frame)
+        for (s in c(-17, 14)) k$box(x - 4, y + s, x, y + s + 3, 0, 116, m$frame)
         k$goal("roof by its ladder", x + 50, y, 116)
       }
       gap <- pitch - r$width
@@ -183,7 +185,7 @@ read_coast <- function(cfg) {
       angle <- turn(f)
     }
     # up = stands this far above the ground, on a raised terrace. [[ ]] because f$up would also match "upper"
-    k <- kit(f$name, at, (if (afloat) water else if (is.null(f$from)) cfg$ground(at) else level) + or(f[["up"]], 0), angle, m, hang = afloat || f$type %in% c("gangway", "ramp", "columns", "plant"), root = root)
+    k <- kit(f$name, at, (if (afloat) water else if (!ocean && is.null(f$from) && !f$type %in% c("liner", "sea_ladder", "platform")) cfg$ground(at) else level) + or(f[["up"]], 0), angle, m, hang = afloat || f$type %in% c("gangway", "ramp", "columns", "plant", "liner", "sea_ladder", "platform") || ocean, root = root)
     f$drop <- level - water
     f$z <- 400
     draw_coast(k, f)
@@ -208,7 +210,7 @@ read_coast <- function(cfg) {
   })
   decks <- sf::st_union(sf::st_sfc(lapply(Filter(function(b) isTRUE(b$deck), parts), function(b) poly(b$xy))))
   wet <- function(xy) if (sea) !inside(xy, decks) & cfg$ground(xy) < cfg$dry else FALSE
-  net <- sf::st_sfc(poly(unique(place(cfg$fence$points))))
+  net <- if (is.null(cfg$fence)) whole else sf::st_sfc(poly(unique(place(cfg$fence$points))))
   cfg$walkable <- function(xy) !wet(xy) & inside(xy, net)
   cfg$blocks <- parts
   cfg$goals <- goals
@@ -218,7 +220,7 @@ read_coast <- function(cfg) {
 
   own <- lapply(Filter(function(p) or(p$enabled, TRUE), cfg$props), function(p) {
     at <- place(unlist(p$at)[1:2], p$frame)
-    base <- if (identical(p$on, "water")) water else if (is.numeric(p$on)) p$on else cfg$ground(at)
+    base <- if (identical(p$on, "water")) water else if (is.numeric(p$on)) p$on else if (ocean) level else cfg$ground(at)
     list(model = p$model, at = c(round(at[1, ], 1), base + or(p$z, 0)), angle = turn(p) %% 360, radius = p$radius, solid = or(p$solid, 6))
   })
   lines <- unlist(lapply(seq_along(cfg$tree_lines), function(i) {
@@ -231,16 +233,18 @@ read_coast <- function(cfg) {
            radius = t$radius, solid = 6, scattered = TRUE)
     })
   }), recursive = FALSE)
-  fence <- if (identical(cfg$fence$style, "wall")) NULL else edge_net(place(cfg$fence$points), cfg, water)
+  fence <- if (is.null(cfg$fence) || identical(cfg$fence$style, "wall")) NULL else edge_net(place(cfg$fence$points), cfg, water)
   cfg$props <- c(own, lines, fence, props)
 
   square <- function(z) { p <- place(unlist(z$at), z$frame)[1, ]; s <- unlist(z$size) / 2; c(p - s, p + s) }
   cfg$bomb_sites <- lapply(cfg$bomb_sites, function(s) {
     xy <- rotate_xy(rect_xy(square(s)), turn(s))
-    cfg$goals[[length(cfg$goals) + 1]] <<- list(name = paste("bomb site", s$name), xy = if (is.null(s$stand)) colMeans(xy) else place(unlist(s$stand))[1, ], z = level)
-    list(name = s$name, rect = c(apply(xy, 2, min), apply(xy, 2, max)), parts = list(xy), z0 = level, z1 = level + 110)
+    cfg$goals[[length(cfg$goals) + 1]] <<- list(name = paste("bomb site", s$name), xy = if (is.null(s$stand)) colMeans(xy) else place(unlist(s$stand))[1, ], z = level + or(s$floor, 0))
+    list(name = s$name, rect = c(apply(xy, 2, min), apply(xy, 2, max)), parts = list(xy), z0 = level + or(s$floor, 0), z1 = level + or(s$floor, 0) + 110)
   })
   cfg$buy_zones <- lapply(cfg$spawns, square)
+  cfg$zone_floor <- lapply(Filter(function(s) !is.null(s$floor), cfg$spawns), function(s) level + s$floor)
+  cfg$zone_tall <- lapply(Filter(function(s) !is.null(s$tall), cfg$spawns), `[[`, "tall") # how high the buy zone reaches, on decks close together
   cfg$spawn_points <- do.call(rbind, lapply(names(cfg$spawns), function(team) {
     s <- cfg$spawns[[team]]
     do.call(rbind, lapply(or(s$groups, list(s$at)), function(centre) {
@@ -248,7 +252,7 @@ read_coast <- function(cfg) {
     g <- expand.grid(x = seq_len(s$cols), y = seq_len(s$rows))
     d <- data.frame(team = team, x = at[1] + (g$x - (s$cols + 1) / 2) * s$spacing, y = at[2] + (g$y - (s$rows + 1) / 2) * s$spacing,
                     facing = s$facing)
-    d$z <- round(cfg$ground(cbind(d$x, d$y)) + 14)
+    d$z <- if (is.null(s$floor)) round(cfg$ground(cbind(d$x, d$y)) + 14) else level + s$floor + 14 # floor = a deck this far above the land
     d
     }))
   }))
@@ -258,8 +262,9 @@ read_coast <- function(cfg) {
     for (i in seq_along(h$at)) cfg$goals[[length(cfg$goals) + 1]] <<- list(name = paste("hostage", h$name, i), xy = h$at[[i]][1:2], z = h$at[[i]][3])
     h
   })
-  if (!is.null(cfg$rescue)) cfg$rescue$rect <- square(cfg$rescue)
-  if (sea) cfg$water_brush <- list(rect = c(-hx, -hy, hx, hy), top = water, material = cfg$water$material)
+  if (!is.null(cfg$rescue)) { cfg$rescue$rect <- square(cfg$rescue); if (!is.null(cfg$rescue$floor)) cfg$rescue$z <- level + cfg$rescue$floor }
+  if (sea) cfg$water_brush <- list(rect = c(-hx, -hy, hx, hy), top = water, material = cfg$water$material,
+                                   hole = if (!is.null(cfg$water$dry)) { d <- unlist(cfg$water$dry); c(d[1:2] - middle, d[3:4] - middle) }) # rooms below the waterline
   cfg
 }
 
