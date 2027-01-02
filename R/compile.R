@@ -44,7 +44,7 @@ compile_map <- function(vmf_path, final = FALSE, leafy = character(), fitted = F
   if (length(leafy)) writeLines(paste("forcetextureshadow", sub("^models/", "", leafy)), paste0(base, ".rad"))
   bsp <- paste0(base, ".bsp")
   unlink(paste0(base, c(".bsp", ".lin", ".prt")))
-  steps <- list(vbsp = if (fitted) c("-nocsg", "-notjunc") else character(), vvis = character(),
+  steps <- list(vbsp = if (fitted) c("-nocsg", "-notjunc") else character(), vvis = if (final) character() else "-fast",
                 vrad = if (final) c("-final", "-StaticPropLighting", "-StaticPropPolys",
                                          if (length(leafy)) "-TextureShadows") else "-fast")
   for (tool in names(steps)) {

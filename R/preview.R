@@ -31,7 +31,8 @@ draw_preview <- function(cfg, path) {
     r <- cfg$under_plan[i, ]
     graphics::rect(r[1], r[2], r[3], r[4], border = "#7a1fa2", col = "#7a1fa226", lty = 2, lwd = 2)
   }
-  fill <- c(pane = "#9fd3e6", building = "#8a8a86", screen = "#5a4a3a", crate = "#b08850", obstacle = "#77706a", ramp = "#c4663f", bridge = "#7b4b2e", edge = "#6b5a45", play = "#b98a4e", ladder = "#ffffff", shore = "#9a958c", thicket = "#2e5a27", lining = "#6b6b68")
+  fill <- c(pane = "#9fd3e6", building = "#8a8a86", screen = "#5a4a3a", crate = "#b08850", obstacle = "#77706a", ramp = "#c4663f", bridge = "#7b4b2e", edge = "#6b5a45", play = "#b98a4e", ladder = "#ffffff", shore = "#9a958c", thicket = "#2e5a27", lining = "#6b6b68", water = "#4fb3d9")
+  if (!is.null(cfg$storeys)) cfg$blocks <- cfg$blocks[order(vapply(cfg$blocks, `[[`, 0, "z1"))] # seen from above
   for (b in cfg$blocks) {
     # On floor plans, leave out what hangs overhead and what is behind shop windows
     if (!is.null(cfg$floors) && (b$kind %in% c("ceiling", "lamp") || b$z0 >= 90 || b$name == "shop")) next
@@ -80,6 +81,29 @@ draw_preview <- function(cfg, path) {
   }
   graphics::segments(-hx + 40, -hy + 40, -hx + 40 + 393.7, -hy + 40, lwd = 3)
   graphics::text(-hx + 237, -hy + 65, "10 m", cex = 0.7)
+  graphics::par(op)
+  invisible(path)
+}
+
+# One plan per deck, each cut through a little above its floor. storeys = named floor heights
+draw_decks <- function(cfg, path) {
+  n <- length(cfg$storeys); half <- c(cfg$width, cfg$depth) / 2
+  ragg::agg_png(path, 1800, n * round(1800 * half[2] / half[1] * 0.96 + 30), res = 130)
+  on.exit(grDevices::dev.off())
+  op <- graphics::par(mfrow = c(n, 1), mar = c(0, 0, 1.6, 0))
+  for (s in rev(names(cfg$storeys))) {
+    z <- cfg$land_level + cfg$storeys[[s]]
+    graphics::plot(NA, xlim = c(-half[1], half[1]), ylim = c(-half[2], half[2]), asp = 1, axes = FALSE, xlab = "", ylab = "", main = s, cex.main = 1)
+    graphics::rect(-half[1], -half[2], half[1], half[2], col = "#5f8fa6", border = NA)
+    at <- function(lo, hi) Filter(function(b) b$z0 < hi && b$z1 > lo, cfg$blocks)
+    if (cfg$storeys[[s]] < 100) for (g in cfg$surfaces) for (xy in g$pieces) graphics::polygon(xy, col = "#c9c6bd", border = NA)
+    for (b in at(z - 14, z + 1)) graphics::polygon(b$xy, col = if (b$kind == "water") "#4fb3d9" else "#efe8d8", border = NA)
+    for (b in at(z + 2, z + 50)) graphics::polygon(b$xy, col = c(building = "#6d6d6a", pane = "#9fd3e6", ladder = "#d02020", water = "#4fb3d9", play = "#a98a5c", shore = "#9a958c")[[b$kind]], border = "#33333380", lwd = 0.5)
+    for (p in cfg$props) if (!isTRUE(p$fence) && p$at[3] > z - 5 && p$at[3] < z + 90) graphics::points(p$at[1], p$at[2], pch = 19, cex = 0.35, col = "#2f7d4f")
+    sp <- cfg$spawn_points[abs(cfg$spawn_points$z - z - 14) < 70, ]
+    graphics::points(sp$x, sp$y, pch = 19, cex = 0.6, col = ifelse(sp$team == "t", "#b06a00", "#205a9c"))
+    for (h in cfg$hostages) for (p in h$at) if (abs(p[3] - z) < 40) graphics::points(p[1], p[2], pch = 21, bg = "#ff4fa0", cex = 1.1)
+  }
   graphics::par(op)
   invisible(path)
 }

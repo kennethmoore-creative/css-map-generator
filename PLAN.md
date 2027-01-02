@@ -245,6 +245,22 @@ Ts hold hostages. Built 30 Dec 2026. Settings are in `config/tanjung_mas.yaml`.
 - [x] Gap in the roof parapet (hostages can leave that way), lower sniper windows, study hostages out of sight
 - [ ] Ken has played that last round
 
+### Progress: cruise ship (`cs_cruiseship`)
+
+Invented, from Ken's labelled cutaway: CTs storm a docked cruise ship where Ts
+hold hostages. Built 2 Jan 2027, unplayed. Settings are in
+`config/cruise_ship.yaml`.
+
+### Progress: ferry (`de_ferry`)
+
+Invented, from Ken's labelled cutaway: a car ferry on the open sea. Ts climb
+aboard from inflatable boats; CTs land by helicopter. Bomb site A is among the
+cargo, B in the engine room. Settings are in `config/ferry.yaml`.
+
+- [x] Compiles, and every deck can be reached round the cargo
+- [x] Both teams reach each site at about the same time, on paper
+- [ ] Ken plays it, with bots: do they manage the ladders?
+
 ## Stage 3: Make it fun to play
 
 **Outcome:** a map you would choose to play, not just show people.
@@ -310,4 +326,4 @@ output/      generated maps and previews (not in Git)
 ## Next steps
 
 1. **Ken:** play the rebalanced `de_wyndhampark`.
-2. **Ken:** play the latest `cs_tanjungmas`, `de_wyndhamharbour` and `de_pacificwerribee`.
+2. **Ken:** play `de_ferry`, then the latest `cs_tanjungmas`, `de_wyndhamharbour` and `de_pacificwerribee`.

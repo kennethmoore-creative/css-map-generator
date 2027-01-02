@@ -11,7 +11,8 @@ draw_coast <- function(k, f) {
                signwall = coast_signwall, court = coast_court, tower = coast_tower, line = coast_line,
                villa = estate_villa, gate = estate_gate, flats = estate_tower, block = estate_block, garden_wall = estate_wall_line,
                slat_gate = estate_slat_gate, kerb = estate_kerb, palms = estate_palms, catwalk = estate_catwalk, fire_escape = estate_fire_escape, steps = estate_steps,
-               podium = estate_podium, shed = estate_shed, carport = estate_carport, columns = estate_columns, plant = estate_plant)[[f$type]]
+               podium = estate_podium, shed = estate_shed, carport = estate_carport, columns = estate_columns, plant = estate_plant,
+               liner = ship_liner, quay_crane = ship_crane, ferry = ferry_ship, semi = ferry_semi, dinghy = ferry_dinghy, container = ship_container, sea_ladder = ship_sea_ladder, platform = ship_platform, crew_stairs = ship_crew_stairs, warehouse = ship_warehouse)[[f$type]]
   if (is.null(draw)) draw_fitting(k, f) else draw(k, f)
 }
 

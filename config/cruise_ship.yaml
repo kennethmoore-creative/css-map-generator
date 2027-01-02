@@ -1,0 +1,137 @@
+# A cruise ship alongside a quay, as a hostage-rescue map. Invented, after a labelled cutaway
+# Ken supplied. Real cruise ships are 300 m long; this one is about 90 m, with full-size rooms.
+#
+# Source units; x runs from the bow (west) to the stern, y north. Heights are above the quay.
+# The ship itself is drawn in R/ship_fittings.R; this file places it, the quay and the people.
+name: cs_cruiseship
+width: 4300
+depth: 3660
+middle: [-50, -960]
+margin: 400                  # open sea beyond the net
+sky_height: 1720
+wall_height: 8
+skyname: tides
+land_level: 400              # high above the sea bed, so bots don't walk along it
+water: {level: 328, material: nature/water_coast01}
+ground_grid: 640
+
+storeys: {quay: 0, entertainment deck: 64, standard cabins: 240, first class: 392, lounge and restaurant: 544, open deck: 704, bridge: 856}
+
+materials:
+  ground: de_dust/groundsand03       # sea bed
+  boundary: nature/dirtfloor003a
+  rocks: nature/rockwall010b
+  quay: concrete/concretewall010a
+  kerb: concrete/concretefloor011a
+  glass: glass/offwndwb
+  window: de_nuke/nukwindowa
+  glow: lights/white001
+  glow_dim: lights/white001
+  beam: metal/metalwall042a
+  roof: metal/metalwall032a
+  # Outside
+  hull: metal/metalhull010b
+  white: plaster/offwllb
+  red: metal/metalwall013a
+  navy: de_chateau/cnstrcttarpb
+  orange: wood/woodwall014a
+  yellow: halflife/c3a2b_reac
+  green: props/metalbox003a
+  steel: de_nuke/nuke_metalfloor_01
+  grate: metal/metalgrate013a
+  grey: concrete/concretewall010a
+  dark: metal/metalhull003a
+  black: halflife/black
+  louvre: metal/metalwall089a
+  deck: wood/woodfloor005a
+  deck_light: wood/woodwall009a
+  pad: tile/tilefloor019a
+  court: props/carpetfloor003a
+  tiles: tile/tilewall006a
+  pool: nature/water_canals_cheap001
+  canvas: metal/metalwall042a
+  brick: brick/brickwall031a
+  rust: metal/metalwall042a
+  paving: concrete/concretefloor001a
+  # Inside
+  wall: plaster/prodwllb
+  panel: wood/offdesktop
+  polished: wood/offdesktop
+  wine: props/carpetfloor001a
+  door: cs_havana/woodm
+  ceiling: plaster/offwllb
+  carpet: carpet/offflrb
+  carpet_red: props/carpetfloor001a
+  rug: carpet/offflra
+  marble: tile/tilefloor011a
+  marble_light: tile/tilefloor012a
+  wood: wood/woodfloor007a
+  stair: props/carpetfloor001a
+  stage: wood/woodfloor007a
+  curtain: de_chateau/curtain01a
+  brass: metal/metalwall086a
+  baize: props/carpetfloor003a
+  soil: nature/dirtfloor012a
+  tiles_dark: tile/tilefloor020a
+  chart: carpet/offflra
+
+ground_kinds:
+  paving: concrete/concretefloor001a
+  road: concrete/concretefloor009a
+
+land:
+  - {name: gangway apron, kind: paving, rect: [-60, -760, 260, -482]}
+  - {name: yard, kind: paving, rect: [560, -2460, 1180, -1290]}
+  - {name: quay, kind: road, rect: [-520, -2500, 1760, -482]}
+
+shores:                      # the land is on the left of the direction of travel
+  - {style: quay, points: [[1760, -2500], [1760, -482], [-520, -482], [-520, -2500]]}
+
+fittings:
+  - {type: liner, name: ship, at: [0, 0], text: OCEAN EMPRESS}
+  # The platform the CTs start on: height, how far back it reaches, its catwalk to the crane (y, x), where its ramp turns (x)
+  - {type: platform, name: platform, at: [0, 0], size: [240, -1960, -960, 1301, -150]}
+  - {type: quay_crane, name: crane, at: [1395, -960], size: [780, 704, 240, 446, 650, 854]}   # reach, deck its ladder comes down to, landings
+  - {type: crew_stairs, name: crew stairs, at: [1652, -900], size: [76, 345, 225]}    # up to the stern deck
+  - {type: shed, name: east store, at: [1560, -1190], size: [370, 180, 200], color: grey}
+  # Warehouses round the platform, which is out of sight of the ship
+  - {type: warehouse, name: west warehouse, at: [10, -1895], size: [1060, 1210, 430], color: brick}
+  - {type: warehouse, name: east warehouse, at: [1270, -1460], size: [980, 340, 400], color: rust}
+  - {type: warehouse, name: customs house, at: [1480, -2065], size: [560, 870, 460], color: brick}
+  - {type: warehouse, name: back wall, at: [860, -2230], size: [640, 540, 440], color: grey}
+  # Cover between the platform and the two ways on board
+  - {type: container, at: [300, -870], color: red}
+  - {type: container, at: [300, -870], size: [126], angle: 6, color: navy}
+  - {type: container, at: [420, -700], color: navy}
+  - {type: container, at: [830, -760], angle: 90, color: orange}
+  - {type: container, at: [1110, -620], color: red}
+  - {type: container, at: [1110, -620], size: [126], color: green}
+  - {type: container, at: [-400, -700], angle: 90, color: green}
+  - {type: container, at: [1560, -760], angle: 90, color: navy}
+  - {type: sea_ladder, name: east ladder, at: [1728, -470], angle: 90}
+  - {type: sea_ladder, name: west ladder, at: [-532, -900], angle: 180}
+
+props:
+  - {model: models/props/de_nuke/crate_small.mdl, at: [725, -1500], z: 240, angle: 12, radius: 40}
+  - {model: models/props/de_train/pallet_barrels.mdl, at: [1140, -1680], z: 240, angle: 12, radius: 40}
+  - {model: models/props/cs_assault/forklift.mdl, at: [30, -960], angle: 60, radius: 60}
+  - {model: models/props/de_nuke/crate_extralarge.mdl, at: [600, -640], angle: 8, radius: 60}
+  - {model: models/props/de_nuke/crate_small.mdl, at: [660, -600], angle: 30, radius: 40}
+  - {model: models/props/de_nuke/crate_large.mdl, at: [1200, -760], angle: 12, radius: 56}
+  - {model: models/props/de_train/pallet_barrels.mdl, at: [960, -580], angle: 10, radius: 40}
+  - {model: models/props/de_train/pallet_barrels.mdl, at: [-20, -800], angle: 40, radius: 40}
+  - {model: models/props/cs_assault/box_stack1.mdl, at: [1290, -560], angle: 0, radius: 60}
+
+fence:                       # a net out at sea; on the quay, the warehouses are the edge
+  model: models/props_c17/fence03a.mdl
+  points: [[-2150, -2720], [-2150, 800], [2000, 800], [2000, -2720], [-2150, -2720]]
+
+hostages:                    # first class just aft of the atrium, and standard class just forward of it
+  - {name: suite, at: [[478, -410, 392], [526, -410, 392]], facing: 90}
+  - {name: cabin, at: [[-322, 360, 240], [-322, 305, 240]], facing: 180}
+
+rescue: {at: [650, -1205], size: [430, 170], floor: 240}
+
+spawns:                      # "size" is the buy zone; floor = height of the deck they start on
+  t:  {at: [-1285, 0], groups: [[-1400, 130], [-1400, -130]], rows: 2, cols: 4, spacing: 60, facing: 0, size: [470, 640], floor: 64}
+  ct: {at: [870, -1795], rows: 4, cols: 6, spacing: 72, facing: 180, size: [620, 330], floor: 240}

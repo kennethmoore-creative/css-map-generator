@@ -6,7 +6,7 @@
 # the side facing the nearest spawn.
 climb_report <- function(cfg, step = 8) {
   if (!length(cfg$goals)) return(data.frame())
-  if (!is.null(cfg$sheet)) return(level_report(cfg)) # storeys and tunnels: see R/levels.R
+  if (has_levels(cfg)) return(level_report(cfg)) # storeys and tunnels: see R/levels.R
   if (isTRUE(cfg$whole_climb)) return(climb_area(cfg, cfg$goals, 16)) # one walk over the whole map
   at <- t(vapply(cfg$goals, function(g) g$xy, c(0, 0)))
   area <- if (nrow(at) > 1) stats::cutree(stats::hclust(stats::dist(at), "single"), h = 700) else 1

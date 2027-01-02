@@ -91,6 +91,16 @@ test_that("big yachts stand between the shores, too tall to see over", {
   for (u in c(-602, -994, -1386)) expect_false(in_view(cfg, c(on_map(pier(cbind(1750, u - 90))), cfg$land_level + 64), matrix(c(on_map(pier(cbind(1750, u + 90))), cfg$land_level + 64), 1)))
 })
 
+test_that("players can touch every ladder, and rails that stick out too far are caught", {
+  expect_length(blocked_ladders(cfg), 0)
+  broken <- cfg
+  broken$blocks <- lapply(cfg$blocks, function(b) { # Ken found this one: rails an inch further out than the ladder
+    if (b$kind == "ladder" && b$name == "house") b$xy[, 2] <- pmax(b$xy[, 2], max(b$xy[, 2]) - 2)
+    b
+  })
+  expect_match(blocked_ladders(broken), "house")
+})
+
 test_that("two houses have flat roofs to climb: one by a ladder, one from a parked car", {
   r <- climb_report(cfg)
   expect_true(r$reachable[r$place == "house roof by its ladder"])

@@ -22,16 +22,27 @@ kit <- function(name, centre, base, angle, m, hang = FALSE, root = 0) {
   k$plank <- m$plank
   push <- function(...) parts[[length(parts) + 1]] <<- list(name = name, ...)
   lift <- function(z) if (z <= 0 && !hang) root else base + z
-  k$box <- function(x0, y0, x1, y1, z0, z1, mat = m$plank, top = mat, fit = FALSE, jump = FALSE) {
-    push(kind = "play", xy = spin(rect_xy(c(x0, y0, x1, y1))), z0 = lift(z0), z1 = base + z1, side = mat, top = top, fit = fit, jump = jump)
+  k$box <- function(x0, y0, x1, y1, z0, z1, mat = m$plank, top = mat, fit = FALSE, jump = FALSE, deck = NULL) {
+    push(kind = "play", xy = spin(rect_xy(c(x0, y0, x1, y1))), z0 = lift(z0), z1 = base + z1, side = mat, top = top, fit = fit, jump = jump, deck = deck)
   }
   # The body of a building: also hides what is behind it from the game's drawing
-  k$mass <- function(x0, y0, x1, y1, z0, z1, mat, top = mat, tile = NULL, jump = FALSE) { # tile = units per texture pixel, across and down
-    push(kind = "building", xy = round(spin(rect_xy(c(x0, y0, x1, y1)))), z0 = lift(z0), z1 = base + z1, side = mat, top = top, tile = tile, jump = jump)
+  k$mass <- function(x0, y0, x1, y1, z0, z1, mat, top = mat, tile = NULL, jump = FALSE, deck = NULL) { # tile = units per texture pixel, across and down
+    push(kind = "building", xy = round(spin(rect_xy(c(x0, y0, x1, y1)))), z0 = lift(z0), z1 = base + z1, side = mat, top = top, tile = tile, jump = jump, deck = deck)
   }
   # Window glass that breaks when shot
   k$pane <- function(x0, y0, x1, y1, z0, z1) {
     push(kind = "pane", xy = spin(rect_xy(c(x0, y0, x1, y1))), z0 = base + z0, z1 = base + z1, side = m$glass, top = m$glass)
+  }
+  k$glass <- function(p, z0, z1) { # the same, any four-cornered shape
+    push(kind = "pane", xy = spin(p), z0 = base + z0, z1 = base + z1, side = m$glass, top = m$glass)
+  }
+  # Different outlines at the bottom and top (see loft() in R/vmf.R)
+  k$loft <- function(bottom, top_xy, z0, z1, mat, top = mat, deck = NULL) {
+    push(kind = "play", shape = "loft", xy = round(spin(top_xy)), foot = round(spin(bottom)), z0 = base + z0, z1 = base + z1, side = mat, top = top, deck = deck)
+  }
+  # Still water in a basin
+  k$water <- function(x0, y0, x1, y1, z0, z1) {
+    push(kind = "water", xy = round(spin(rect_xy(c(x0, y0, x1, y1)))), z0 = base + z0, z1 = base + z1, side = "tools/toolsnodraw", top = m$pool)
   }
   # A walkway over water, level or (with zb) sloping along x from z1 to zb
   k$deck <- function(x0, y0, x1, y1, thick, z1, mat, zb = z1) {
