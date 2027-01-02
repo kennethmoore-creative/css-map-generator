@@ -547,7 +547,7 @@ ship_top <- function(k) {
   disc(232, 1, m$white); disc(218, 1.5, m$pad)
   for (y in c(-62, 46)) k$box(-1010, y, -850, y + 16, z + 1.5, z + 2, m$white); k$box(-938, -46, -922, 46, z + 1.5, z + 2, m$white)
   for (q in list(c(-1130, -250), c(-1130, 250), c(-720, -330), c(-720, 330))) { k$box(q[1] - 5, q[2] - 5, q[1] + 5, q[2] + 5, z, z + 20, m$yellow); k$box(q[1] - 3, q[2] - 3, q[1] + 3, q[2] + 3, z + 20, z + 25, m$glow) }
-  p("props/de_nuke/crate_large", -760, -390, z, 4, 48); k$box(-820, 372, -700, 424, z, z + 50, m$orange, m$white) # fire-fighting store
+  p("props/de_nuke/crate_large", -760, -390, z, 4, 48); k$box(-760, 372, -640, 424, z, z + 50, m$orange, m$white) # fire-fighting store, clear of the ladder
   # Side decks: lockers, vents and bins to move between
   vent <- function(x, y, w = 30, h = 70) { k$box(x - w, y - 24, x + w, y + 24, z, z + h, m$white); k$box(x - w - 3, y - 27, x + w + 3, y + 27, z + h, z + h + 5, m$steel) }
   for (q in list(c(-120, -300), c(-20, 360), c(330, 300), c(900, -330), c(780, 320), c(1060, 250), c(1100, -260), c(-420, -390), c(-460, 390))) vent(q[1], q[2], if (abs(q[2]) > 350) 50 else 30, if (abs(q[2]) > 350) 46 else 74)
@@ -789,7 +789,10 @@ ship_crew_stairs <- function(k, f) {
   k$goal("top", 0, run + 40, up)
 }
 
-# A plain harbour building that nobody goes into: brick or tin over a concrete foot, with high windows
+# A plain harbour building that nobody goes into: brick or tin over a concrete foot, with high windows.
+# parapet = a low wall round the roof (see coast_parapet), for a building people can get on to; then
+# back = height of a wall on the south side instead, ladders = places (x) on the north face, and
+# clutter = [what, x, y] things to hide behind
 ship_warehouse <- function(k, f) {
   m <- k$m; w <- f$size[[1]] / 2; d <- f$size[[2]] / 2; h <- f$size[[3]]
   k$mass(-w, -d, w, d, 0, h, m[[f$color]], m$roof)
@@ -797,6 +800,22 @@ ship_warehouse <- function(k, f) {
   if (d < 60) return(invisible())
   for (s in c(-1, 1)) {
     for (y in seq(-d + 110, d - 110, length.out = max(1, floor(d / 110)))) k$box(min(s * w, s * (w + 2)), y - 50, max(s * w, s * (w + 2)), y + 50, h - 120, h - 60, m$window)
-    for (x in seq(-w + 110, w - 110, length.out = max(1, floor(w / 110)))) k$box(x - 50, min(s * d, s * (d + 2)), x + 50, max(s * d, s * (d + 2)), h - 120, h - 60, m$window)
+    for (up in if (h > 600) c(h - 120, h - 380) else h - 120) for (x in seq(-w + 110, w - 110, length.out = max(1, floor(w / 110)))) if (s < 0 || !any(abs(x - unlist(f$ladders)) < 72)) k$box(x - 50, min(s * d, s * (d + 2)), x + 50, max(s * d, s * (d + 2)), up, up + 60, m$window)
   }
+  if (is.null(f$parapet)) return(invisible())
+  top <- h + 12; wall <- m[[f$color]]
+  coast_parapet(k, f$parapet, w, d, top, wall)
+  if (!is.null(f$back)) { k$box(-w - 3, -d - 3, w + 3, -d + 5, top, top + f$back, wall); k$box(-w - 6, -d - 6, w + 6, -d + 8, top + f$back, top + f$back + 4, m$grey) }
+  for (x in unlist(f$ladders)) { k$box(x - 24, d + 6, x + 24, d + 7, 24, h, m$grey); ship_wall_ladder(k, x, d + 7, 1, 0, top) }
+  for (q in f$clutter) {
+    x <- q[[2]]; y <- q[[3]]
+    switch(q[[1]],
+      cooler = { k$box(x - 52, y - 30, x + 52, y + 30, top, top + 8, m$dark); k$box(x - 48, y - 27, x + 48, y + 27, top + 8, top + 58, m$white); for (a in c(-24, 24)) k$panel(ngon_xy(c(x + a, y), 18, 10), top + 58, top + 62, m$dark)
+        for (a in c(-27, 25)) k$box(x - 42, y + a + if (a < 0) -2 else 2, x + 42, y + a + if (a < 0) 0 else 4, top + 16, top + 50, m$louvre) },
+      skylight = { k$box(x - 70, y - 36, x + 70, y + 36, top, top + 30, wall); k$box(x - 64, y - 30, x + 64, y + 30, top + 30, top + 33, m$window) },
+      tank = { for (a in c(-26, 20)) for (b in c(-26, 20)) k$box(x + a, y + b, x + a + 6, y + b + 6, top, top + 30, m$dark); k$panel(ngon_xy(c(x, y), 40, 12), top + 30, top + 118, m$rust); k$panel(ngon_xy(c(x, y), 43, 12), top + 118, top + 124, m$grey) },
+      stair = { k$box(x - 60, y - 44, x + 60, y + 44, top, top + 110, wall); k$box(x - 66, y - 50, x + 66, y + 50, top + 110, top + 116, m$grey); k$box(x - 24, y + 44, x + 24, y + 46, top, top + 92, m$door) },
+      stop("No such thing for a roof: ", q[[1]]))
+  }
+  k$goal("roof", unlist(f$ladders)[1], d - 40, top)
 }

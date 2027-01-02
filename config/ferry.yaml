@@ -13,7 +13,7 @@ sky_height: 2000
 wall_height: 8
 skyname: sky_day02_02
 land_level: 568              # no land here: only the height of the lower car deck above the sea bed
-water: {level: 448, material: nature/water_coast01, dry: [-310, -410, 1510, 410], horizon: true}   # dry = the engine room
+water: {level: 448, material: nature/water_coast01, dry: [-310, -410, 1510, 410], horizon: true, drown: 160}   # dry = the engine room; drown = how deep is deadly
 fog: {color: 174 177 179, start: 3000, end: 25000}
 
 storeys: {the boats: -114, engine room: -260, catwalks: -130, lower car deck: 0, upper car deck: 160, lounge and shops: 320, open deck: 472, bridge: 624}
@@ -152,5 +152,5 @@ bomb_sites:                  # floor = the deck it is on
 
 spawns:                      # Ts sit in line: the side tubes are too close for two abreast, and a start touching one is refused by the game
                              # "size" is the buy zone, "tall" how high it reaches
-  t:  {at: [-870, 0], groups: [[-1012, -491], [-752, -491], [-1012, 491], [-752, 491]], rows: 1, cols: 4, spacing: 36, facing: 0, size: [560, 1160], floor: -114, tall: 108}
+  t:  {at: [-870, 0], groups: [[-1008, -491], [-748, -491], [-1008, 491], [-748, 491]], rows: 1, cols: 4, spacing: 34, facing: 0, size: [560, 1160], floor: -114, tall: 108}
   ct: {at: [1640, 0], rows: 2, cols: 8, spacing: 46, facing: 180, size: [560, 420], floor: 488}

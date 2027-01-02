@@ -186,6 +186,9 @@ layout_to_vmf <- function(cfg) {
     r <- w$rect; d <- w$hole
     around <- if (is.null(d)) list(r) else list(c(r[1:2], d[1], r[4]), c(d[3], r[2:4]), c(d[1], r[2], d[3], d[2]), c(d[1], d[4], d[3], r[4]))
     for (s in around) world <- c(world, prism(id, rect_xy(s), 0, w$top, hidden, top = w$material))
+    # Bots can't swim: one that falls in sinks and would hold up the round for ever
+    if (!is.null(cfg$water$drown)) ents <- c(ents, entity(id, "trigger_hurt", spawnflags = 1, StartDisabled = 0, damage = 20, damagecap = 20, damagetype = 16384, damagemodel = 0,
+      brush = prism(id, rect_xy(r), 0, w$top - cfg$water$drown, "tools/toolstrigger")))
     if (isTRUE(cfg$water$horizon)) { # a small copy of the sea in a room of its own, drawn 16 times larger behind everything
       z <- cfg$sky_height + 256; a <- 1600; b <- z + 320
       world <- c(world, prism(id, rect_xy(c(-a - t, -a - t, a + t, a + t)), z - t, z, hidden, top = m$ground), prism(id, rect_xy(c(-a - t, -a - t, a + t, a + t)), b, b + t, sky),

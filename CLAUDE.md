@@ -26,7 +26,8 @@ R="/c/Program Files/R/R-4.5.2/bin/Rscript.exe"
 "$R" -e 'testthat::test_file("tests/test-cruise.R")'
 "$R" -e 'testthat::test_file("tests/test-ferry.R")'
 "$R" -e 'testthat::test_file("tests/test-map.R", desc = "every face points outwards")'  # one test
-python playtest.py              # 4 parallel 45 s bot matches; exits non-zero if bots never fight
+python botmap.py de_ferry       # bot navigation with ladders; run after every build (add --no-analyse for a quick check)
+python playtest.py de_ferry     # 4 parallel 45 s bot matches; exits non-zero if bots never fight
 ```
 
 ## Project constraints
@@ -71,6 +72,7 @@ A config with `water:` and no `land:` is open sea: `land_level` is only the heig
 - Ken wants the ferry's car ramp to run straight onto an open lower deck (nothing in the lane at its foot), a ladder to the engine room at each end of it, and a black or charcoal helicopter.
 - The game refuses a start position where a standing player's box even touches something solid, and says the team is full when none is left. Ken couldn't join the Ts on the ferry because of this; `blocked_starts()` now fails the build.
 - Cruise ship, Ken's brief: four decks indoors (theatre, casino and restaurant at the bottom; standard cabins; first class; lounge and restaurant at the top), an open deck with the helipad at the very front, then bridge, pool, funnel and sports deck, a low winch deck in the bow, and an oversized atrium in the middle. No engine room. Little of the port.
+- The east warehouse's roof is a sniper's place, asked for by Ken's family: a jump down from the back of the crane that must not hurt (so 710 high), or a long ladder from the quay. It may see the open deck, but no start, hostage or rescue zone (`test-cruise.R` checks); the tall back wall is there for that. The net goes down to the sea bed.
 - CTs start on a platform half-way up, out of sight of the ship, and choose between the ramp down to the lobby and the crane to the sports deck. The bend in the boarding ramp is there on purpose: a straight one put them in the lobby as soon as the Ts.
 - Timing Ken asked for (`test-cruise.R` checks): nobody meets in the first seconds; Ts are under the bridge a little before the CTs land on the sports deck, but not yet at the pool; Ts reach the hostages well ahead, so they can guard them instead of racing. Ken is happy with hostages towards the front.
 - The bridge house has two doors on the open deck, to the helipad and to the pool. Ken wants the teams to be able to fight along that deck, several ways on and off the ship, and walkways along its sides.
@@ -131,17 +133,20 @@ A config with `water:` and no `land:` is open sea: `land_level` is only the heig
 - Trees: only the `de_inferno` ones are green and leafy. HL2 `props_foliage` trees are nearly bare and `cs_militia` ones are orange.
 - Changes to shared code must leave the `de_testarena` VMF unchanged unless intended.
 - Map changes belong in the YAML, not in R code.
-- Map building is R; the bot playtest is Python (standard library only). This split is deliberate: `srcds` quits unless it has a console, which `processx` can't provide but `CREATE_NO_WINDOW` in Python does.
+- Map building is R; everything to do with the server and bots is Python (standard library only). The server opens its own console window, so it must be started without one (hidden), which Python can do and `processx` can't.
 - `{targets}` is deliberately deferred until builds get slow.
 
 ## Game and engine behaviour
 
 - CS:S path is in `css_dir()` and `playtest.py`; override both with the `CSS_DIR` environment variable.
 - The compilers can exit 0 on a bad map, so `log_problems()` scans their logs. Extend that pattern when a new failure slips through.
-- Bot navigation (`.nav`) describes one layout. `install_map()` deletes it when the BSP changes; `playtest.py` regenerates it.
-- `playtest.py` needs `srcds_win64.exe`, which a Steam update removed on 2026-12-29. Until it is restored (e.g. the free CS:S dedicated server), bot matches must be run in the game by Ken.
+- Bot navigation (`.nav`) describes one layout, so it must be remade whenever the BSP changes: `python botmap.py <map>`. The game's own version never includes ladders (bots then never climb) and explores only from the first Terrorist start (on the ferry, one boat). `botmap.py` runs the game's generator from several spots, joins the results and writes in the ladders; `navmesh.py` reads and writes the file. `install_map()` copies the result if it is newer than the BSP and otherwise deletes the old one.
+- If Ken's game has already made a `.nav` for the same BSP, `botmap.py` starts from it, which saves the long sight-line analysis.
+- Bots step off a ladder forwards or sideways, never backwards: put the gap in a hatch's rail on the ladder's own side. Four bots jam on one ladder, so the ferry's side doors have two each.
+- Bots can't swim; they sink and hold up the round. `water: drown:` makes deep water deadly, and the ferry's boats have a rail on the seaward side.
+- A Steam update removed `srcds_win64.exe` on 2026-12-29. `srcds.cs` replaces it: a small launcher for the `dedicated.dll` the game still ships. `botserver.py` compiles it and runs a hidden local server from `output/server`, which links to the game's files and keeps its own maps and logs, so it can run while Ken plays. That folder contains links into the game: never delete it recursively. Scripts in its `cstrike/custom/*/scripts/vscripts` can report where bots are (`script` over RCON), and `host_timescale 5` speeds matches up.
 - Generating navigation resets `bot_quota` to 0, and empty servers hibernate, so bot settings are sent over RCON after startup.
-- `logaddress_add` (UDP logs) received nothing here; the playtest uses a temporary per-server log folder in `cstrike/` and removes it.
+- `logaddress_add` (UDP logs) received nothing here, so each server logs to its own folder, which is removed afterwards.
 - Stock vehicle bodies are hollow and need a separate glass model; `vehicle_glass` in `R/layout.R` adds it. Add an entry when using a new vehicle.
 
 ## VMF geometry rules

@@ -13,7 +13,7 @@ read_coast <- function(cfg) {
   check_keys(cfg$barriers, c("points", "frame", "length", "gap", "height"))
   check_keys(cfg$house_rows, c("from", "to", "count", "width", "depth", "skip", "seed", "open", "tiled", "fence", "ladders"))
   check_keys(cfg$fittings, c("name", "type", "at", "from", "to", "angle", "frame", "size", "text", "color", "style", "seed", "enabled",
-                             "doors", "windows", "boats", "upper", "height", "bars", "ladders", "up", "parapet", "skip"))
+                             "doors", "windows", "boats", "upper", "height", "bars", "ladders", "up", "parapet", "back", "clutter", "skip"))
   check_keys(cfg$props, c("model", "at", "z", "angle", "radius", "solid", "frame", "enabled", "on"))
   check_keys(cfg$tree_lines, c("from", "to", "every", "model", "z", "radius", "frame"))
   m <- cfg$materials
@@ -349,7 +349,7 @@ edge_net <- function(xy, cfg, water) {
     for (j in seq_len(n)) {
       p <- xy[i, ] + d * (j - 0.5) / n
       z <- cfg$ground(rbind(p, p + d / n * 0.5, p - d / n * 0.5))
-      for (base in unique(c(if (any(z > 0)) max(z), if (any(z == 0)) water - 26))) {
+      for (base in unique(c(if (any(z > 0)) max(z), if (any(z == 0)) water - 26 - 104 * seq(0, if (is.null(cfg$fence$below)) 0 else cfg$fence$below)))) { # below = further rows, for deep water
         out[[length(out) + 1]] <- list(model = cfg$fence$model, at = c(round(p, 1), base + 54),
           angle = (atan2(d[2], d[1]) * 180 / pi - 90) %% 360, radius = 130, solid = 6, fence = TRUE)
       }

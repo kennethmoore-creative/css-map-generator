@@ -118,7 +118,14 @@ install_map <- function(bsp) {
   dest <- file.path(css_dir(), "cstrike/maps", basename(bsp))
   changed <- !file.exists(dest) || tools::md5sum(dest) != tools::md5sum(bsp)
   if (!file.copy(bsp, dest, overwrite = TRUE)) stop("Could not copy to ", dest, "; is CS:S running this map?")
-  # Bot navigation describes the old layout, so the game must rebuild it
-  if (changed) unlink(sub("bsp$", "nav", dest))
+  # Bot navigation describes the old layout. botmap.py makes a new one, with ladders; without it
+  # the game makes its own on first load, and bots then never climb
+  nav <- sub("bsp$", "nav", c(bsp, dest))
+  if (file.exists(nav[1]) && file.mtime(nav[1]) > file.mtime(bsp)) {
+    if (!file.copy(nav[1], nav[2], overwrite = TRUE)) stop("Could not copy the bot navigation to ", nav[2])
+  } else if (changed) {
+    unlink(nav[2])
+    message("Bots can't climb ladders here until you run: python botmap.py ", name)
+  }
   dest
 }

@@ -56,3 +56,6 @@ src/*.dll
 
 # Generated maps, previews and logs
 output/
+
+# Python
+__pycache__/
