@@ -12,7 +12,7 @@ sky_height: 1720
 wall_height: 8
 skyname: tides
 land_level: 400              # high above the sea bed, so bots don't walk along it
-water: {level: 328, material: nature/water_coast01}
+water: {level: 328, material: nature/water_coast01, drown: 160}   # drown = how deep is deadly
 ground_grid: 640
 
 storeys: {quay: 0, entertainment deck: 64, standard cabins: 240, first class: 392, lounge and restaurant: 544, open deck: 704, bridge: 856}
@@ -24,6 +24,7 @@ materials:
   quay: concrete/concretewall010a
   kerb: concrete/concretefloor011a
   glass: glass/offwndwb
+  frame: metal/metalwall032a
   window: de_nuke/nukwindowa
   glow: lights/white001
   glow_dim: lights/white001
@@ -96,7 +97,11 @@ fittings:
   - {type: shed, name: east store, at: [1560, -1190], size: [370, 180, 200], color: grey}
   # Warehouses round the platform, which is out of sight of the ship
   - {type: warehouse, name: west warehouse, at: [10, -1895], size: [1060, 1210, 430], color: brick}
-  - {type: warehouse, name: east warehouse, at: [1270, -1460], size: [980, 340, 400], color: rust}
+  # Its roof is a sniper's place: a jump down from the back of the crane, or up a long ladder from the quay.
+  # 710 high, so that even a running jump doesn't hurt; the tall back wall hides the CT start below
+  - {type: warehouse, name: east warehouse, at: [1270, -1460], size: [980, 340, 698], color: rust, back: 96, ladders: [-150],
+     parapet: {open: [["n", 125, 130], ["n", -150, 56], [s, 0, 2000]], glass: [["n", -330, 90], ["n", 330, 90], [w, 60, 90]]},
+     clutter: [[stair, 330, -100], [cooler, -40, 30], [skylight, 120, -70], [tank, -260, -90], [cooler, 260, 60], [skylight, -380, 10]]}
   - {type: warehouse, name: customs house, at: [1480, -2065], size: [560, 870, 460], color: brick}
   - {type: warehouse, name: back wall, at: [860, -2230], size: [640, 540, 440], color: grey}
   # Cover between the platform and the two ways on board
@@ -122,7 +127,8 @@ props:
   - {model: models/props/de_train/pallet_barrels.mdl, at: [-20, -800], angle: 40, radius: 40}
   - {model: models/props/cs_assault/box_stack1.mdl, at: [1290, -560], angle: 0, radius: 60}
 
-fence:                       # a net out at sea; on the quay, the warehouses are the edge
+fence:                       # a net out at sea, down to the bed; on the quay, the warehouses are the edge
+  below: 3
   model: models/props_c17/fence03a.mdl
   points: [[-2150, -2720], [-2150, 800], [2000, 800], [2000, -2720], [-2150, -2720]]
 

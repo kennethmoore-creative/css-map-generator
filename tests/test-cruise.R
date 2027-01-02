@@ -84,6 +84,25 @@ test_that("one unbroken ladder climbs the crane from the catwalk to the arm", {
   expect_equal(z, c(240, 446, 446, 650, 650, 856))
 })
 
+test_that("the roof by the crane is a painless jump down, and sees the open deck but nobody's start, hostages or rescue", {
+  roof <- Filter(function(b) b$name == "east warehouse" && b$kind != "ladder", cfg$blocks)
+  top <- here(0, 0, 710)[3]
+  expect_true(any(vapply(roof, function(b) b$z1 == top, NA)))
+  crane <- here(0, 0, 854)[3]
+  expect_lt(301^2 + 2 * 800 * (crane - top), 580^2) # landing speed of a running jump, and where damage starts
+  eyes <- expand.grid(x = seq(800, 1740, 94), y = c(-1300, -1400, -1500, -1600))
+  sees <- function(to) sum(apply(eyes, 1, function(e) any(in_view(cfg, here(e[[1]], e[[2]], 710 + 64), to))))
+  sp <- as.matrix(cfg$spawn_points[, c("x", "y", "z")]); sp[, 3] <- sp[, 3] + 48
+  held <- do.call(rbind, lapply(cfg$hostages, function(h) do.call(rbind, h$at))); held[, 3] <- held[, 3] + 48
+  expect_equal(sees(rbind(sp, held, here(650, -1205, 288))), 0)
+  expect_gt(sees(matrix(here(610, 0, 768), 1)), 15)
+})
+
+test_that("the net goes down to the sea bed", {
+  low <- vapply(Filter(function(p) isTRUE(p$fence), cfg$props), function(p) p$at[3], 0)
+  expect_lt(min(low) - 54, 20)
+})
+
 test_that("nothing stands between the atrium stairs on the standard cabin deck", {
   spot <- here(-141, 105, 0)
   rail <- Filter(function(b) min(b$xy[, 1]) < spot[1] + 3 && max(b$xy[, 1]) > spot[1] - 3 && min(b$xy[, 2]) < spot[2] + 30 && max(b$xy[, 2]) > spot[2] - 30 && b$z0 > L + 236 && b$z1 < L + 330, cfg$blocks)

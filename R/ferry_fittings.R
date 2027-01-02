@@ -6,7 +6,7 @@ ferry <- list(engine = -260, catwalk = -130, lower = 0, upper = 160, lounge = 32
               water = -120, bow = -1100, fore = -900, aft = 2000,
               room = c(-300, 1500),                                  # the engine room, front to back
               core_fore = c(-470, -246), core_mid = c(560, 784),     # the two enclosed staircases
-              hatch = c(1356, -240, 1436, -196),                     # ladder from the lower car deck to the engine room
+              hatch = c(1356, -240, 1436, -196),                     # open on its south side: ladder from the lower car deck to the engine room
               hatch_fore = c(-296, 20, -252, 100),                   # and another at the bow end
               stair = c(-270, -130, -40, -40),                       # front stairs to the engine room, clear of the foot of the car ramp
               trunk = c(1780, 296, 1860, 340))                       # crew ladder from the open deck to the upper car deck
@@ -41,7 +41,8 @@ ferry_hull <- function(k, f) {
     for (x in seq(-500, 1900, 160)) k$box(x - 36, w[1], x + 36, w[2], 226, 276, m$window) # blind windows along the car deck
     k$box(s$fore, w[1], s$aft, w[2], 200, 210, m$red)
     # Ladders up from the boats: to the pilot door, and further forward to the bow deck
-    e <- sign(y[1]); ferry_sea_ladder(k, -740, e, s$lower); ferry_sea_ladder(k, -1000, e, s$upper)
+    e <- sign(y[1]); for (x in c(-760, -720)) ferry_sea_ladder(k, x, e, s$lower) # two abreast, or the bots jam
+     ferry_sea_ladder(k, -1000, e, s$upper)
   }
   k$mass(s$aft - 8, -432, s$aft, 432, -12, s$lounge - 12, m$hull)
   k$box(s$aft, -300, s$aft + 6, 300, 0, 180, m$steel); for (y in seq(-250, 250, 100)) k$box(s$aft + 6, y - 6, s$aft + 12, y + 6, 0, 180, m$yellow) # stern ramp, shut
@@ -137,7 +138,7 @@ ferry_engine <- function(k) {
   for (x in seq(200, 1300, 220)) { k$box(x - 4, -312, x + 4, -304, z, c1 - 8, m$pipe_grey); if (x > 750) k$box(x - 4, 304, x + 4, 312, z, c1 - 8, m$pipe_grey) }
   ship_wall_ladder(k, 60, 1440, 2, z, c1) # off the back of the crosswalk
   # Ladder from the hatch in the car deck
-  t <- s$hatch; x <- (t[1] + t[3]) / 2; k$box(x - 24, t[4], x + 24, t[4] + 4, c1, top, m$steel); ship_wall_ladder(k, x, t[4], -1, c1, s$lower)
+  t <- s$hatch; x <- (t[1] + t[3]) / 2; k$box(x - 24, t[2] - 4, x + 24, t[2], c1, top, m$steel); ship_wall_ladder(k, x, t[2], 1, c1, s$lower)
   for (q in list(c(t[1] - 3, t[2], t[1], t[4]), c(t[3], t[2], t[3] + 3, t[4]), c(t[1] - 3, t[4], t[3] + 3, t[4] + 3))) estate_rail(k, q[1], q[2], q[3], q[4], s$lower, m$yellow)
   t <- s$hatch_fore; ship_wall_ladder(k, (t[2] + t[4]) / 2, t[1], 2, z, s$lower)
   for (q in list(c(t[1], t[2] - 3, t[3], t[2]), c(t[1], t[4], t[3], t[4] + 3), c(t[3], t[2] - 3, t[3] + 3, t[4] + 3))) estate_rail(k, q[1], q[2], q[3], q[4], s$lower, m$yellow)
@@ -286,8 +287,8 @@ ferry_top <- function(k) {
   ship_funnel(k, s$core_mid[1] - 150, z, m$hull, m$white)
   # The crew ladder by the helipad: straight down to the upper car deck
   t <- s$trunk; x <- (t[1] + t[3]) / 2
-  ship_wall_ladder(k, x, t[4], -1, s$upper, z)
-  for (q in c(x - 18, x + 14)) k$box(q, t[4], q + 4, t[4] + 5, s$upper, s$lounge - 12, m$steel)
+  ship_wall_ladder(k, x, t[2], 1, s$upper, z) # stepping off towards the helipad, where the rail is open
+  for (q in c(x - 18, x + 14)) k$box(q, t[2] - 5, q + 4, t[2], s$upper, s$lounge - 12, m$steel)
   rail(t[1] - 3, t[2], t[1], t[4] + 3); rail(t[3], t[2], t[3] + 3, t[4] + 3); rail(t[1], t[4], t[3], t[4] + 3)
   # Helipad
   disc <- function(r, h, mat) k$panel(ngon_xy(c(1640, 0), r, 24), z, z + h, mat)
@@ -358,5 +359,8 @@ ferry_dinghy <- function(k, f) {
     q <- sort(y * c(42, 43)); k$box(-84, q[1], 92, q[2], 4, 9, m$red) }
   p <- rbind(c(-84, -42), c(-84, 42), c(-120, 24), c(-130, 0), c(-120, -24)); if (sum(p[, 1] * p[c(2:5, 1), 2] - p[c(2:5, 1), 1] * p[, 2]) < 0) p <- p[5:1, ]
   k$panel(p, -6, 20, m$rubber)
+  e <- sign(f$at[[2]]) # a grab rail round the seaward side, or people pushing past each other fall in
+  for (h in c(31, 44)) { q <- sort(e * c(37, 40)); k$box(-88, q[1], 90, q[2], h, h + 3, m$steel); q <- sort(e * c(-20, 37)); for (x in c(-88, 87)) k$box(x, q[1], x + 3, q[2], h, h + 3, m$steel) }
+  for (x in c(-88, -30, 28, 87)) { q <- sort(e * c(37, 40)); k$box(x, q[1], x + 3, q[2], 20, 47, m$steel) }; for (x in c(-88, 87)) { q <- sort(e * c(-20, -17)); k$box(x, q[1], x + 3, q[2], 16, 47, m$steel) }
   k$box(84, -26, 90, 26, -6, 16, m$steel); k$box(92, -9, 108, 9, 10, 34, m$black, m$dark); k$box(96, -4, 104, 4, -30, 10, m$steel); k$box(70, -2, 92, 2, 24, 27, m$dark) # outboard and tiller
 }

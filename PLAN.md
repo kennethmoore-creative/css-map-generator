@@ -259,7 +259,8 @@ cargo, B in the engine room. Settings are in `config/ferry.yaml`.
 
 - [x] Compiles, and every deck can be reached round the cargo
 - [x] Both teams reach each site at about the same time, on paper
-- [ ] Ken plays it, with bots: do they manage the ladders?
+- [x] Bots climb aboard, plant and win rounds for both sides (hidden server)
+- [ ] Ken plays it with bots
 
 ## Stage 3: Make it fun to play
 
@@ -316,6 +317,7 @@ Start small and add folders only when needed.
 
 ```text
 build.R      one command: generate, compile, install
+botmap.py    teaches bots the map, ladders included
 playtest.py  automatic bot matches
 R/           geometry, entity and geodata functions
 config/      map settings and edits
